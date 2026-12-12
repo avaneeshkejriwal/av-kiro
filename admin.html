@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – FindIt</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .admin-layout { display:grid;grid-template-columns:240px 1fr;gap:28px;padding:40px 0 80px;align-items:start }
+    .admin-sidebar { position:sticky;top:90px }
+    .admin-nav { background:var(--navy);border-radius:var(--radius-xl);overflow:hidden }
+    .admin-brand { background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02));padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.08) }
+    .admin-brand .logo-text { color:white }
+    .admin-brand-role { font-size:0.78rem;color:rgba(255,255,255,0.5);margin-top:4px }
+    .admin-menu { padding:12px }
+    .admin-menu-item { display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--radius);cursor:pointer;color:rgba(255,255,255,0.65);font-size:0.88rem;font-weight:500;transition:var(--transition);border:none;background:none;width:100%;text-align:left }
+    .admin-menu-item:hover { background:rgba(255,255,255,0.08);color:white }
+    .admin-menu-item.active { background:var(--blue);color:white }
+    .admin-menu-item i { width:18px;text-align:center }
+    .admin-badge { background:var(--danger);color:white;border-radius:999px;padding:2px 8px;font-size:0.7rem;font-weight:700;margin-left:auto }
+
+    .admin-panel { display:none }
+    .admin-panel.active { display:block }
+    .admin-card { background:white;border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:28px;margin-bottom:24px }
+    .admin-card-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px }
+    .admin-card-title { font-family:var(--font-heading);font-size:1.1rem;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:10px }
+
+    .stat-row { display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px }
+    .admin-stat { background:white;border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);border-left:4px solid var(--blue) }
+    .admin-stat-num { font-size:2rem;font-weight:800;color:var(--navy);font-family:var(--font-heading) }
+    .admin-stat-label { font-size:0.8rem;color:var(--gray-500);margin-top:4px }
+    .admin-stat.red { border-color:var(--danger) }
+    .admin-stat.green { border-color:var(--success) }
+    .admin-stat.orange { border-color:var(--warning) }
+
+    .table-wrap { overflow-x:auto }
+    table { width:100%;border-collapse:collapse;font-size:0.88rem }
+    th { background:var(--gray-50);padding:12px 14px;text-align:left;font-weight:600;color:var(--gray-600);border-bottom:2px solid var(--gray-200);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.04em }
+    td { padding:12px 14px;border-bottom:1px solid var(--gray-100);color:var(--gray-700);vertical-align:middle }
+    tr:last-child td { border-bottom:none }
+    tr:hover td { background:var(--gray-50) }
+
+    .claim-review-card { border:1px solid var(--gray-200);border-radius:var(--radius-lg);margin-bottom:16px;overflow:hidden }
+    .claim-review-header { background:var(--gray-50);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--gray-200) }
+    .claim-review-body { padding:20px }
+    .compare-grid { display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px }
+    .compare-box { background:var(--gray-50);border-radius:var(--radius);padding:14px }
+    .compare-box h5 { font-size:0.8rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--gray-400);margin-bottom:8px }
+    .compare-box p { font-size:0.88rem;color:var(--gray-700);line-height:1.6 }
+    .compare-match { background:var(--success-light);border-left:3px solid var(--success) }
+    .compare-mismatch { background:var(--danger-light);border-left:3px solid var(--danger) }
+
+    .login-screen { display:flex;align-items:center;justify-content:center;min-height:60vh;padding:40px 20px }
+    .login-card { background:white;border-radius:var(--radius-xl);padding:48px;box-shadow:var(--shadow-lg);width:100%;max-width:420px;text-align:center }
+
+    @media (max-width:960px) { .admin-layout { grid-template-columns:1fr } .admin-sidebar { position:static } .stat-row { grid-template-columns:1fr 1fr } .compare-grid { grid-template-columns:1fr } }
+    @media (max-width:480px) { .stat-row { grid-template-columns:1fr } }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text">Find<span class="logo-accent">It</span></span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="lost-items.html">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html">My Dashboard</a></li>
+        <li><a href="admin.html" class="active">Admin</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginSection" style="padding-top:90px">
+    <div class="login-screen">
+      <div class="login-card">
+        <div style="width:72px;height:72px;background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;font-size:2rem;color:white;margin:0 auto 24px">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <h2 style="color:var(--navy);margin-bottom:8px">Admin Login</h2>
+        <p style="color:var(--gray-500);font-size:0.9rem;margin-bottom:28px">Authorized teachers and administrators only.</p>
+        <form onsubmit="adminLogin(event)">
+          <div class="form-group" style="text-align:left">
+            <label class="form-label">Admin Email</label>
+            <input type="email" class="form-control" id="adminEmail" placeholder="admin@example.com" required />
+          </div>
+          <div class="form-group" style="text-align:left">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" id="adminPass" placeholder="••••••••" required />
+            <div class="form-hint">Demo: admin@findit.com / admin123</div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;margin-top:8px">
+            <i class="fas fa-sign-in-alt"></i> Login to Admin Panel
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminSection" style="display:none">
+    <section style="background:linear-gradient(135deg,var(--navy),var(--navy-light));padding:100px 0 60px;color:white">
+      <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div>
+          <h1 style="color:white">Admin Dashboard</h1>
+          <p style="color:rgba(255,255,255,0.7)">Manage reports, verify claims, and oversee the portal.</p>
+        </div>
+        <button class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.4)" onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="admin-layout">
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+          <div class="admin-nav">
+            <div class="admin-brand">
+              <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text">FindIt</span></div>
+              <div class="admin-brand-role"><i class="fas fa-user-shield" style="margin-right:6px"></i>Admin Panel</div>
+            </div>
+            <nav class="admin-menu">
+              <button class="admin-menu-item active" onclick="showAdminPanel('stats')"><i class="fas fa-chart-bar"></i> Overview</button>
+              <button class="admin-menu-item" onclick="showAdminPanel('claims')">
+                <i class="fas fa-clipboard-check"></i> Pending Claims
+                <span class="admin-badge" id="pendingBadge">0</span>
+              </button>
+              <button class="admin-menu-item" onclick="showAdminPanel('lostMgmt')"><i class="fas fa-search"></i> Lost Items</button>
+              <button class="admin-menu-item" onclick="showAdminPanel('foundMgmt')"><i class="fas fa-hand-holding-heart"></i> Found Items</button>
+              <button class="admin-menu-item" onclick="showAdminPanel('returned')"><i class="fas fa-check-circle"></i> Returned Items</button>
+            </nav>
+          </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main>
+
+          <!-- STATS PANEL -->
+          <div class="admin-panel active" id="apanel-stats">
+            <div class="stat-row">
+              <div class="admin-stat red"><div class="admin-stat-num" id="as-lost">0</div><div class="admin-stat-label"><i class="fas fa-search"></i> Lost Reports</div></div>
+              <div class="admin-stat green"><div class="admin-stat-num" id="as-found">0</div><div class="admin-stat-label"><i class="fas fa-hand-holding-heart"></i> Found Reports</div></div>
+              <div class="admin-stat orange"><div class="admin-stat-num" id="as-pending">0</div><div class="admin-stat-label"><i class="fas fa-clock"></i> Pending Claims</div></div>
+              <div class="admin-stat"><div class="admin-stat-num" id="as-returned">0</div><div class="admin-stat-label"><i class="fas fa-check"></i> Returned</div></div>
+            </div>
+            <div class="admin-card">
+              <div class="admin-card-header"><div class="admin-card-title"><i class="fas fa-bolt" style="color:var(--warning)"></i> Recent Activity</div></div>
+              <div id="activityFeed"></div>
+            </div>
+          </div>
+
+          <!-- PENDING CLAIMS PANEL -->
+          <div class="admin-panel" id="apanel-claims">
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <div class="admin-card-title"><i class="fas fa-clipboard-check" style="color:var(--blue)"></i> Claim Verification Queue</div>
+                <span id="claimsQueueCount" class="status-badge status-pending">0 pending</span>
+              </div>
+              <div id="claimsQueue"></div>
+            </div>
+          </div>
+
+          <!-- LOST ITEMS MANAGEMENT -->
+          <div class="admin-panel" id="apanel-lostMgmt">
+            <div class="admin-card">
+              <div class="admin-card-header"><div class="admin-card-title"><i class="fas fa-search" style="color:var(--danger)"></i> All Lost Items</div></div>
+              <div class="table-wrap"><table id="lostTable"><thead><tr><th>Item</th><th>Category</th><th>Location</th><th>Reporter</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- FOUND ITEMS MANAGEMENT -->
+          <div class="admin-panel" id="apanel-foundMgmt">
+            <div class="admin-card">
+              <div class="admin-card-header"><div class="admin-card-title"><i class="fas fa-hand-holding-heart" style="color:var(--success)"></i> All Found Items</div></div>
+              <div class="table-wrap"><table id="foundTable"><thead><tr><th>Item</th><th>Category</th><th>Location</th><th>Finder</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+            </div>
+          </div>
+
+          <!-- RETURNED ITEMS -->
+          <div class="admin-panel" id="apanel-returned">
+            <div class="admin-card">
+              <div class="admin-card-header"><div class="admin-card-title"><i class="fas fa-check-circle" style="color:var(--success)"></i> Successfully Returned Items</div></div>
+              <div id="returnedList"></div>
+            </div>
+          </div>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;gap:12px">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text" style="color:white">Find<span class="logo-accent">It</span></span></div>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.5)">© 2026 FindIt – Admin Panel</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function adminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value;
+      const pass  = document.getElementById('adminPass').value;
+      if (email === 'admin@findit.com' && pass === 'admin123') {
+        adminUser.isLoggedIn = true;
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('adminSection').style.display = 'block';
+        renderAdminAll();
+        showToast('Welcome!', 'Logged in as Admin.', 'success');
+      } else { showToast('Login Failed', 'Invalid email or password.', 'error'); }
+    }
+    function adminLogout() {
+      adminUser.isLoggedIn = false;
+      document.getElementById('adminSection').style.display = 'none';
+      document.getElementById('loginSection').style.display = 'block';
+      showToast('Logged out', 'You have been logged out.', 'info');
+    }
+
+    function showAdminPanel(id) {
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.admin-menu-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('apanel-' + id)?.classList.add('active');
+      const panelIdx = {stats:0,claims:1,lostMgmt:2,foundMgmt:3,returned:4};
+      document.querySelectorAll('.admin-menu-item')[panelIdx[id]]?.classList.add('active');
+    }
+
+    function renderAdminAll() {
+      const pending = claimRequests.filter(c => c.status === 'pending' || c.status === 'review');
+      document.getElementById('as-lost').textContent    = lostItems.length;
+      document.getElementById('as-found').textContent   = foundItems.length;
+      document.getElementById('as-pending').textContent = pending.length;
+      document.getElementById('as-returned').textContent= returnedItems.length;
+      document.getElementById('pendingBadge').textContent = pending.length;
+      document.getElementById('claimsQueueCount').textContent = `${pending.length} pending`;
+
+      renderActivityFeed();
+      renderClaimsQueue();
+      renderLostTable();
+      renderFoundTable();
+      renderReturnedList();
+    }
+
+    function renderActivityFeed() {
+      const all = [...lostItems.map(i=>({...i,_t:'lost'})), ...foundItems.map(i=>({...i,_t:'found'})), ...claimRequests.map(i=>({...i,_t:'claim'}))];
+      const feed = document.getElementById('activityFeed');
+      if (!all.length) { feed.innerHTML = '<div style="color:var(--gray-400);padding:20px;text-align:center">No activity yet.</div>'; return; }
+      feed.innerHTML = all.slice(0,8).map(item => {
+        if (item._t==='lost')  return `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-100)"><span class="status-badge badge-lost" style="flex-shrink:0">LOST</span><span style="font-size:0.9rem"><strong>${item.name}</strong> reported lost by ${item.reporter} (${item.class})</span><span style="font-size:0.8rem;color:var(--gray-400);margin-left:auto">${formatDate(item.dateReported)}</span></div>`;
+        if (item._t==='found') return `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-100)"><span class="status-badge badge-found" style="flex-shrink:0">FOUND</span><span style="font-size:0.9rem"><strong>${item.name}</strong> found and reported by ${item.finder}</span><span style="font-size:0.8rem;color:var(--gray-400);margin-left:auto">${formatDate(item.dateReported)}</span></div>`;
+        return `<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray-100)"><span class="status-badge status-pending" style="flex-shrink:0">CLAIM</span><span style="font-size:0.9rem"><strong>${item.claimantName}</strong> submitted a claim</span><span style="font-size:0.8rem;color:var(--gray-400);margin-left:auto">${formatDate(item.submittedOn)}</span></div>`;
+      }).join('');
+    }
+
+    function renderClaimsQueue() {
+      const queue = claimRequests.filter(c => c.status === 'pending' || c.status === 'review');
+      const el = document.getElementById('claimsQueue');
+      if (!queue.length) { el.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-clipboard-check"></i></div><h3>No pending claims</h3><p>All claims have been reviewed.</p></div>'; return; }
+      el.innerHTML = queue.map(claim => {
+        const foundItem = foundItems.find(i => i.id === claim.itemId)
+                        || lostItems.find(i => i.id === claim.itemId);
+        const lostMatch = lostItems.find(i => i.matches && i.matches.includes(claim.itemId));
+        const matchColor = claim.matchScore >= 70 ? 'var(--success)' : claim.matchScore >= 40 ? 'var(--warning)' : 'var(--danger)';
+
+        return `
+        <div class="claim-review-card">
+          <div class="claim-review-header">
+            <div>
+              <strong style="color:var(--navy)">Claim: ${foundItem ? foundItem.name : 'Unknown Item'}</strong>
+              <div style="font-size:0.82rem;color:var(--gray-500);margin-top:4px">
+                By: ${claim.claimantName} (${claim.class}) · ${formatDate(claim.submittedOn)}
+                · <code style="font-size:0.78rem">${claim.trackingId}</code>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div style="text-align:center">
+                <div style="font-size:1.5rem;font-weight:800;color:${matchColor}">${claim.matchScore}%</div>
+                <div style="font-size:0.72rem;color:var(--gray-400)">Match Score</div>
+              </div>
+              ${getStatusBadge(claim.status)}
+            </div>
+          </div>
+          <div class="claim-review-body">
+            <div class="compare-grid">
+              <div class="compare-box">
+                <h5><i class="fas fa-eye-slash"></i> Hidden Details (Original Report)</h5>
+                <p>${foundItem ? foundItem.hiddenDetails : 'Not available'}</p>
+              </div>
+              <div class="compare-box ${claim.matchScore >= 60 ? 'compare-match' : 'compare-mismatch'}">
+                <h5><i class="fas fa-user"></i> Claimant's Description</h5>
+                <p>${claim.uniqueFeatures}</p>
+              </div>
+              <div class="compare-box">
+                <h5>Claimant Colour</h5>
+                <p>${claim.color}</p>
+              </div>
+              <div class="compare-box">
+                <h5>Item Colour (Original)</h5>
+                <p>${foundItem ? foundItem.color : 'N/A'}</p>
+              </div>
+            </div>
+            <div style="margin-bottom:14px">
+              <label class="form-label" style="font-size:0.85rem">Admin Notes</label>
+              <textarea class="form-control" id="notes-${claim.id}" rows="2" placeholder="Add review notes..." style="font-size:0.88rem">${claim.adminNotes}</textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-success btn-sm" onclick="decideClaim('${claim.id}','approved')">
+                <i class="fas fa-check-circle"></i> Approve Claim
+              </button>
+              <button class="btn btn-warning btn-sm" onclick="decideClaim('${claim.id}','review')">
+                <i class="fas fa-search"></i> Mark Under Review
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="decideClaim('${claim.id}','rejected')">
+                <i class="fas fa-times-circle"></i> Reject Claim
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function decideClaim(claimId, decision) {
+      const claim = claimRequests.find(c => c.id === claimId);
+      if (!claim) return;
+      claim.status = decision;
+      claim.reviewedOn = new Date().toISOString().split('T')[0];
+      claim.adminNotes = document.getElementById('notes-' + claimId)?.value || '';
+
+      if (decision === 'approved') {
+        const claimedItem = foundItems.find(i => i.id === claim.itemId)
+                          || lostItems.find(i => i.id === claim.itemId);
+        if (claimedItem) claimedItem.status = 'approved';
+        const lostMatch = lostItems.find(i => i.matches && i.matches.includes(claim.itemId));
+        if (lostMatch) lostMatch.status = 'claimed';
+        notifications.unshift({ id:'N'+Date.now(), type:'approved', title:'Claim Approved!', message:`Your claim for "${claimedItem?.name}" has been approved. Collect from Main Office.`, read:false, date:claim.reviewedOn, link:'dashboard.html' });
+        showToast('Claim Approved', `Claim by ${claim.claimantName} approved.`, 'success');
+      } else if (decision === 'rejected') {
+        notifications.unshift({ id:'N'+Date.now(), type:'info', title:'Claim Rejected', message:`Your claim has been reviewed and rejected. Contact admin for details.`, read:false, date:claim.reviewedOn, link:'dashboard.html' });
+        showToast('Claim Rejected', `Claim by ${claim.claimantName} rejected.`, 'warning');
+      } else {
+        showToast('Under Review', `Claim marked for further review.`, 'info');
+      }
+      saveData();
+      renderAdminAll();
+    }
+
+    function markAsReturned(foundId) {
+      const item = foundItems.find(i => i.id === foundId);
+      if (!item) return;
+      if (!confirm(`Mark "${item.name}" as successfully returned?`)) return;
+      item.status = 'returned';
+      const r = { id:'R'+Date.now(), originalFoundId:foundId, name:item.name, category:item.category, returnedOn:new Date().toISOString().split('T')[0], approvedBy:'Ms. Kavita Rao', trackingId:item.trackingId };
+      returnedItems.push(r);
+      saveData();
+      renderAdminAll();
+      showToast('Item Returned!', `"${item.name}" marked as successfully returned.`, 'success');
+    }
+
+    function removeItem(id, type) {
+      if (!confirm('Remove this item from the portal?')) return;
+      if (type === 'lost') { const i = lostItems.findIndex(x => x.id === id); if (i !== -1) lostItems.splice(i, 1); }
+      else { const i = foundItems.findIndex(x => x.id === id); if (i !== -1) foundItems.splice(i, 1); }
+      saveData();
+      renderAdminAll();
+      showToast('Removed', 'Item removed from portal.', 'success');
+    }
+
+    function renderLostTable() {
+      const tbody = document.querySelector('#lostTable tbody');
+      tbody.innerHTML = lostItems.map(item => `
+        <tr>
+          <td><strong>${item.name}</strong><br/><span style="font-size:0.78rem;color:var(--gray-400)">${item.trackingId}</span></td>
+          <td>${item.category}</td>
+          <td>${item.location}</td>
+          <td>${item.reporter}<br/><span style="font-size:0.78rem;color:var(--gray-400)">${item.email}</span></td>
+          <td>${getStatusBadge(item.status)}</td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-xs" onclick="viewItemDetails('${item.id}','lost')"><i class="fas fa-eye"></i></button>
+            <button class="btn btn-danger btn-xs" onclick="removeItem('${item.id}','lost')"><i class="fas fa-trash"></i></button>
+          </div></td>
+        </tr>`).join('');
+    }
+
+    function renderFoundTable() {
+      const tbody = document.querySelector('#foundTable tbody');
+      tbody.innerHTML = foundItems.map(item => `
+        <tr>
+          <td><strong>${item.name}</strong><br/><span style="font-size:0.78rem;color:var(--gray-400)">${item.trackingId}</span></td>
+          <td>${item.category}</td>
+          <td>${item.location}</td>
+          <td>${item.finder}<br/><span style="font-size:0.78rem;color:var(--gray-400)">${item.finderEmail}</span></td>
+          <td>${getStatusBadge(item.status)}</td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-xs" onclick="viewItemDetails('${item.id}','found')"><i class="fas fa-eye"></i></button>
+            ${item.status === 'approved' ? `<button class="btn btn-success btn-xs" onclick="markAsReturned('${item.id}')"><i class="fas fa-check"></i> Return</button>` : ''}
+            <button class="btn btn-danger btn-xs" onclick="removeItem('${item.id}','found')"><i class="fas fa-trash"></i></button>
+          </div></td>
+        </tr>`).join('');
+    }
+
+    function renderReturnedList() {
+      const el = document.getElementById('returnedList');
+      if (!returnedItems.length) { el.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-box-open"></i></div><h3>No items returned yet</h3></div>'; return; }
+      el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>Returned On</th><th>Approved By</th><th>Tracking ID</th></tr></thead><tbody>
+        ${returnedItems.map(r=>`<tr><td><strong>${r.name}</strong></td><td>${r.category}</td><td>${formatDate(r.returnedOn)}</td><td>${r.approvedBy}</td><td><code style="font-size:0.8rem">${r.trackingId}</code></td></tr>`).join('')}
+      </tbody></table></div>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {});
+  </script>
+</body>
+</html>

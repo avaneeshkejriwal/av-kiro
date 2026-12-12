@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lost Items – FindIt</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text">Find<span class="logo-accent">It</span></span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="lost-items.html" class="active">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html">My Dashboard</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:6px 16px;border-radius:999px;font-size:0.85rem;margin-bottom:14px">
+        <i class="fas fa-search"></i> Lost Items Registry
+      </div>
+      <h1>Lost Items</h1>
+      <p>Browse all reported missing belongings. If you found any of these, please report it!</p>
+    </div>
+  </section>
+
+  <section style="padding:48px 0 80px;background:var(--gray-50)">
+    <div class="container">
+
+      <!-- FILTERS -->
+      <div class="filters-bar">
+        <div class="filter-group filter-search">
+          <label class="filter-label">Search</label>
+          <div class="search-box" style="border:2px solid var(--gray-200);border-radius:var(--radius);padding:0 12px;height:44px">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" placeholder="Search by name, description..." style="border:none;outline:none;font-family:var(--font);font-size:0.9rem;flex:1;padding:0 8px;background:transparent" />
+          </div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Category</label>
+          <select class="form-control" id="filterCategory" style="height:44px"><option value="">All Categories</option></select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Colour</label>
+          <select class="form-control" id="filterColor" style="height:44px"><option value="">All Colours</option></select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Location</label>
+          <select class="form-control" id="filterLocation" style="height:44px"><option value="">All Locations</option></select>
+        </div>
+        <div class="filter-actions">
+          <button class="btn btn-primary" onclick="applyFilters()"><i class="fas fa-filter"></i> Filter</button>
+          <button class="btn btn-outline" onclick="clearFilters()"><i class="fas fa-times"></i> Clear</button>
+        </div>
+      </div>
+
+      <!-- RESULTS COUNT -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+        <div style="font-size:0.9rem;color:var(--gray-500)">
+          Showing <strong id="resultCount">0</strong> lost items
+        </div>
+        <a href="report-lost.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Report Lost Item</a>
+      </div>
+
+      <div id="itemsGrid" class="items-grid"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-state-icon"><i class="fas fa-search"></i></div>
+        <h3>No items found</h3>
+        <p>Try adjusting your filters or search term.</p>
+        <a href="report-lost.html" class="btn btn-primary" style="margin-top:16px">Report a Lost Item</a>
+      </div>
+    </div>
+  </section>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;gap:12px">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text" style="color:white">Find<span class="logo-accent">It</span></span></div>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.5)">© 2026 FindIt – School Lost & Found Portal</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let filtered = [...lostItems];
+
+    function populateFilters() {
+      populateSelect('filterCategory', CATEGORIES);
+      populateSelect('filterColor', COLORS);
+      populateSelect('filterLocation', LOCATIONS);
+    }
+
+    function renderGrid(items) {
+      const grid = document.getElementById('itemsGrid');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('resultCount').textContent = items.length;
+      if (!items.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map(i => renderItemCard(i, true)).join('');
+    }
+
+    function applyFilters() {
+      const q   = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('filterCategory').value;
+      const col = document.getElementById('filterColor').value;
+      const loc = document.getElementById('filterLocation').value;
+      filtered = lostItems.filter(item => {
+        if (q   && !item.name.toLowerCase().includes(q) && !item.description.toLowerCase().includes(q)) return false;
+        if (cat && item.category !== cat) return false;
+        if (col && item.color    !== col) return false;
+        if (loc && item.location !== loc) return false;
+        return true;
+      });
+      renderGrid(filtered);
+    }
+
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterCategory').value = '';
+      document.getElementById('filterColor').value = '';
+      document.getElementById('filterLocation').value = '';
+      renderGrid(lostItems);
+    }
+
+    document.getElementById('searchInput')?.addEventListener('input', applyFilters);
+
+    // Check for query param
+    const urlQ = new URLSearchParams(window.location.search).get('q');
+    if (urlQ) { document.getElementById('searchInput').value = urlQ; }
+
+    document.addEventListener('DOMContentLoaded', () => { populateFilters(); if (urlQ) applyFilters(); else renderGrid(lostItems); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claim an Item – FindIt</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ---- PAGE LAYOUT ---- */
+    .claim-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+      align-items: start;
+      padding: 48px 0 80px;
+    }
+
+    /* ---- ITEM PREVIEW CARD (sidebar) ---- */
+    .item-preview-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      position: sticky;
+      top: 94px;
+    }
+    .item-preview-img {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, var(--sky), var(--sky-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: var(--blue);
+      position: relative;
+    }
+    .item-preview-img img { width:100%; height:100%; object-fit:cover; }
+    .item-preview-body { padding: 20px; }
+    .item-preview-name { font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+    .item-preview-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--gray-600); margin-bottom: 8px; }
+    .item-preview-row i { color: var(--blue); width: 16px; text-align: center; }
+    .item-preview-desc { font-size: 0.85rem; color: var(--gray-500); line-height: 1.6; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gray-100); }
+    .hidden-banner {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: white;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .hidden-banner i { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+    .hidden-banner p { color: rgba(255,255,255,0.85); line-height: 1.5; }
+
+    /* ---- CLAIM FORM CARD ---- */
+    .claim-form-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .claim-form-header {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      padding: 28px 32px;
+      color: white;
+    }
+    .claim-form-header h2 { color: white; font-size: 1.5rem; margin-bottom: 6px; }
+    .claim-form-header p  { color: rgba(255,255,255,0.75); font-size: 0.9rem; }
+    .claim-form-body { padding: 32px; }
+
+    /* ---- STEP PROGRESS (top of form) ---- */
+    .form-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 36px;
+      padding-bottom: 28px;
+      border-bottom: 2px solid var(--gray-100);
+    }
+    .form-step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+    .form-step-circle {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--gray-100);
+      color: var(--gray-400);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 700;
+      transition: var(--transition);
+      border: 2px solid var(--gray-200);
+      z-index: 1;
+    }
+    .form-step.active .form-step-circle  { background: var(--blue); color: white; border-color: var(--blue); }
+    .form-step.done   .form-step-circle  { background: var(--success); color: white; border-color: var(--success); }
+    .form-step-label {
+      font-size: 0.72rem; color: var(--gray-400); margin-top: 6px;
+      text-align: center; font-weight: 500;
+      white-space: nowrap;
+    }
+    .form-step.active .form-step-label { color: var(--blue); font-weight: 600; }
+    .form-step.done   .form-step-label { color: var(--success); }
+    .form-step-line {
+      flex: 1; height: 2px;
+      background: var(--gray-200);
+      margin: 0; margin-bottom: 24px;
+      transition: var(--transition);
+    }
+    .form-step-line.done { background: var(--success); }
+
+    /* ---- FORM SECTIONS (shown one at a time) ---- */
+    .form-section { display: none; }
+    .form-section.active { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    .section-heading {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--navy); font-family: var(--font-heading);
+      font-size: 1.1rem; font-weight: 700;
+      margin-bottom: 20px; padding-bottom: 14px;
+      border-bottom: 2px solid var(--sky);
+    }
+    .section-heading i { color: var(--blue); }
+
+    /* ---- INLINE VALIDATION ---- */
+    .field-wrap { position: relative; }
+    .inline-error {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-light);
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-top: 6px;
+      animation: shake 0.3s ease;
+    }
+    .inline-error.show { display: flex; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-4px); }
+      75%      { transform: translateX(4px); }
+    }
+    .form-control.field-error { border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(239,68,68,0.1) !important; }
+    .form-control.field-ok    { border-color: var(--success) !important; }
+
+    /* ---- VALIDATION SUMMARY PANEL ---- */
+    .validation-summary {
+      display: none;
+      background: var(--danger-light);
+      border: 1px solid #fca5a5;
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      animation: shake 0.4s ease;
+    }
+    .validation-summary.show { display: block; }
+    .validation-summary h4 { color: var(--danger); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .validation-summary ul  { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .validation-summary li  { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: #991b1b; }
+    .validation-summary li i { color: var(--danger); font-size: 0.75rem; }
+
+    /* ---- NAV BUTTONS ---- */
+    .form-nav {
+      display: flex; gap: 12px; margin-top: 28px;
+      padding-top: 20px; border-top: 1px solid var(--gray-100);
+      flex-wrap: wrap;
+    }
+    .form-nav .btn { min-width: 120px; justify-content: center; }
+
+    /* ---- SUCCESS SCREEN ---- */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 48px 32px;
+    }
+    .success-anim {
+      width: 90px; height: 90px;
+      background: var(--success-light);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; color: var(--success);
+      margin: 0 auto 24px;
+      animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes popIn { from { transform:scale(0); opacity:0; } to { transform:scale(1); opacity:1; } }
+    .tracking-box {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      color: white; text-align: center;
+      margin: 24px 0;
+    }
+    .tracking-box .tid {
+      font-family: monospace; font-size: 1.7rem; font-weight: 800;
+      letter-spacing: 0.08em; margin: 8px 0;
+    }
+
+    /* ---- ITEM NOT FOUND ---- */
+    .not-found-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    /* ---- UNIQUE FEATURE TIPS ---- */
+    .feature-tips {
+      background: var(--warning-light);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: #78350f;
+    }
+    .feature-tips strong { display: block; margin-bottom: 6px; }
+    .feature-tips ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+
+    /* ---- PHOTO UPLOAD ---- */
+    .photo-upload-zone {
+      border: 2px dashed var(--gray-300);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--gray-50);
+    }
+    .photo-upload-zone:hover { border-color: var(--blue); background: var(--sky); }
+    .photo-upload-zone input { display: none; }
+    .photo-preview-wrap { margin-top: 12px; display: none; }
+    .photo-preview-wrap img { max-height: 160px; border-radius: var(--radius); object-fit: cover; }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 960px) {
+      .claim-layout { grid-template-columns: 1fr; }
+      .item-preview-card { position: static; order: -1; }
+    }
+    @media (max-width: 480px) {
+      .claim-form-body { padding: 20px; }
+      .form-steps { gap: 0; }
+      .form-step-label { font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"><i class="fas fa-search-location"></i></div>
+        <span class="logo-text">Find<span class="logo-accent">It</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="lost-items.html">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html">My Dashboard</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <section class="page-hero" style="background:linear-gradient(135deg,#1e3a5f,#1e6bbf)">
+    <div class="container">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.9);padding:6px 16px;border-radius:999px;font-size:0.85rem;margin-bottom:14px">
+        <i class="fas fa-shield-alt"></i> Ownership Verification
+      </div>
+      <h1>Claim Your Item</h1>
+      <p>Prove you own this item by describing details only the real owner would know. A teacher will verify before anything is handed over.</p>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <section style="background:var(--gray-50)">
+    <div class="container">
+      <div class="claim-layout">
+
+        <!-- ===== CLAIM FORM ===== -->
+        <div>
+          <div class="claim-form-card">
+            <div class="claim-form-header">
+              <div style="display:flex;align-items:center;gap:14px">
+                <div style="width:48px;height:48px;background:rgba(255,255,255,0.15);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">
+                  <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                  <h2>Claim Verification Form</h2>
+                  <p id="claimFormSubtitle">Complete all 3 steps to submit your claim</p>
+                </div>
+              </div>
+            </div>
+            <div class="claim-form-body">
+
+              <!-- STEP PROGRESS BAR -->
+              <div class="form-steps" id="formSteps">
+                <div class="form-step active" id="step1">
+                  <div class="form-step-circle">1</div>
+                  <div class="form-step-label">Item Details</div>
+                </div>
+                <div class="form-step-line" id="line1"></div>
+                <div class="form-step" id="step2">
+                  <div class="form-step-circle">2</div>
+                  <div class="form-step-label">Proof of Ownership</div>
+                </div>
+                <div class="form-step-line" id="line2"></div>
+                <div class="form-step" id="step3">
+                  <div class="form-step-circle">3</div>
+                  <div class="form-step-label">Your Info</div>
+                </div>
+              </div>
+
+              <!-- NOT FOUND SCREEN -->
+              <div class="not-found-screen" id="notFoundScreen">
+                <div style="font-size:4rem;color:var(--gray-300);margin-bottom:20px"><i class="fas fa-search"></i></div>
+                <h3 style="color:var(--gray-500)">Item Not Found</h3>
+                <p style="color:var(--gray-400);margin-top:8px">The item you're looking for doesn't exist or has already been returned.</p>
+                <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+                  <a href="lost-items.html" class="btn btn-primary">Browse Lost Items</a>
+                  <a href="found-items.html" class="btn btn-outline">Browse Found Items</a>
+                </div>
+              </div>
+
+              <!-- SUCCESS SCREEN -->
+              <div class="success-screen" id="successScreen">
+                <div class="success-anim"><i class="fas fa-check"></i></div>
+                <h2 style="color:var(--navy)">Claim Submitted!</h2>
+                <p style="color:var(--gray-500);margin-top:8px;max-width:420px;margin-left:auto;margin-right:auto">Your claim request has been submitted for teacher review. You'll be notified when a decision is made. Keep your Tracking ID safe.</p>
+                <div class="tracking-box">
+                  <div style="font-size:0.85rem;opacity:0.75">Your Claim Tracking ID</div>
+                  <div class="tid" id="successTrackingId">FI-CR-0000-000</div>
+                  <div style="font-size:0.8rem;opacity:0.65;margin-top:4px">Use this to follow up on your claim</div>
+                </div>
+                <div id="matchScoreBox" style="display:none;background:var(--sky);border-radius:var(--radius);padding:14px;margin-bottom:20px;font-size:0.88rem;color:var(--navy)"></div>
+                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+                  <a href="dashboard.html" class="btn btn-primary"><i class="fas fa-tachometer-alt"></i> Track on Dashboard</a>
+                  <a href="lost-items.html" class="btn btn-outline-dark"><i class="fas fa-list"></i> Back to Items</a>
+                </div>
+              </div>
+
+              <!-- VALIDATION SUMMARY (shown before submit) -->
+              <div class="validation-summary" id="validationSummary">
+                <h4><i class="fas fa-exclamation-triangle"></i> Please complete the highlighted fields</h4>
+                <ul id="validationList"></ul>
+              </div>
+
+              <!-- ===== STEP 1: Item Details ===== -->
+              <div class="form-section active" id="section1">
+                <div class="section-heading">
+                  <i class="fas fa-box"></i> Step 1 — Describe the Item
+                </div>
+
+                <div style="background:var(--info-light);border-radius:var(--radius);padding:14px 16px;margin-bottom:24px;font-size:0.88rem;color:var(--gray-700);display:flex;gap:10px;align-items:flex-start">
+                  <i class="fas fa-info-circle" style="color:var(--info);margin-top:2px;flex-shrink:0"></i>
+                  <span>Answer every question based on your genuine memory. <strong>Do not look up the item's listing</strong> before answering — only the real owner would know these details.</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">What is the item? <span class="required">*</span></label>
+                  <div class="field-wrap">
+                    <input type="text" class="form-control" id="f_itemName" placeholder="e.g. Blue water bottle, Samsung earphones, NCERT Maths book" />
+                    <div class="inline-error" id="err_itemName"><i class="fas fa-times-circle"></i> Please enter the item name.</div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Category <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <select class="form-control" id="f_category">
+                        <option value="">Select a category</option>
+                        <option>Electronics</option><option>Stationery</option><option>Clothing</option>
+                        <option>Accessories</option><option>Books</option><option>ID/Cards</option>
+                        <option>Sports</option><option>Other</option>
+                      </select>
+                      <div class="inline-error" id="err_category"><i class="fas fa-times-circle"></i> Please select a category.</div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Exact Colour <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <input type="text" class="form-control" id="f_color" placeholder="e.g. Navy blue, transparent white" />
+                      <div class="inline-error" id="err_color"><i class="fas fa-times-circle"></i> Please describe the colour.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Brand or Model <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <input type="text" class="form-control" id="f_brand" placeholder="e.g. Milton, Samsung, Wildcraft, NCERT" />
+                      <div class="inline-error" id="err_brand"><i class="fas fa-times-circle"></i> Please enter the brand or model.</div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Approximate size / weight</label>
+                    <input type="text" class="form-control" id="f_size" placeholder="e.g. 1 litre, A4 sized, small keychain" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">General Description <span class="required">*</span></label>
+                  <div class="field-wrap">
+                    <textarea class="form-control" id="f_desc" rows="3" placeholder="Describe the item thoroughly — shape, design, colour pattern, any text printed on it, contents if applicable…"></textarea>
+                    <div class="inline-error" id="err_desc"><i class="fas fa-times-circle"></i> Please write a detailed description.</div>
+                  </div>
+                </div>
+
+                <div class="form-nav">
+                  <a href="lost-items.html" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Cancel
+                  </a>
+                  <button class="btn btn-primary" onclick="goToStep(2)" style="margin-left:auto">
+                    Next: Proof of Ownership <i class="fas fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ===== STEP 2: Proof of Ownership ===== -->
+              <div class="form-section" id="section2">
+                <div class="section-heading">
+                  <i class="fas fa-fingerprint"></i> Step 2 — Prove Ownership
+                </div>
+
+                <div style="background:var(--warning-light);border-radius:var(--radius);padding:14px 16px;margin-bottom:20px;font-size:0.88rem;color:#78350f;display:flex;gap:10px;align-items:flex-start">
+                  <i class="fas fa-eye-slash" style="margin-top:2px;flex-shrink:0"></i>
+                  <span>This section is <strong>the most important part</strong> of your claim. Describe features that are <strong>not publicly listed</strong> — only the real owner would know them. This is how we prevent false claims.</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Hidden Unique Features <span class="required">*</span></label>
+                  <div class="field-wrap">
+                    <textarea class="form-control" id="f_unique" rows="3" placeholder="Describe any stickers, scratches, dents, writing, marks, keychains, damage — anything that makes this item uniquely yours. Be specific."></textarea>
+                    <div class="inline-error" id="err_unique"><i class="fas fa-times-circle"></i> You must describe unique identifying features.</div>
+                  </div>
+                  <div class="feature-tips">
+                    <strong><i class="fas fa-lightbulb"></i> Examples of hidden features that prove ownership:</strong>
+                    <ul>
+                      <li>A Harry Potter sticker on the back of the bottle</li>
+                      <li>"Arjun 10D" written in red pen inside the front cover</li>
+                      <li>A small yellow duck keychain on the main zipper</li>
+                      <li>Correction fluid dot on the earphone wire near the jack</li>
+                      <li>A scratch across the top-right corner of the ID card</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Where did you lose it? <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <select class="form-control" id="f_location">
+                        <option value="">Select location</option>
+                        <option>Library</option><option>Canteen</option><option>Main Corridor</option>
+                        <option>Science Lab</option><option>Sports Ground</option><option>Parking Lot</option>
+                        <option>Classroom Block A</option><option>Classroom Block B</option>
+                        <option>Auditorium</option><option>Bus Stop</option><option>Other / Not Sure</option>
+                      </select>
+                      <div class="inline-error" id="err_location"><i class="fas fa-times-circle"></i> Please select where you lost it.</div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Approximate date lost <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <input type="date" class="form-control" id="f_dateLost" />
+                      <div class="inline-error" id="err_dateLost"><i class="fas fa-times-circle"></i> Please enter an approximate date.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Upload a photo you have of the item</label>
+                  <div class="photo-upload-zone" id="photoZone" onclick="document.getElementById('f_photo').click()">
+                    <input type="file" id="f_photo" accept="image/*" onchange="previewPhoto(this)" />
+                    <div style="font-size:2rem;color:var(--gray-400);margin-bottom:8px"><i class="fas fa-camera"></i></div>
+                    <div style="font-size:0.88rem;color:var(--gray-500)">Click to upload a photo you took of the item before losing it.<br/><small style="color:var(--gray-400)">JPG, PNG up to 5MB · optional but strengthens your claim</small></div>
+                    <div class="photo-preview-wrap" id="photoPreview">
+                      <img id="photoPreviewImg" src="" alt="Your photo" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-nav">
+                  <button class="btn btn-outline" onclick="goToStep(1)">
+                    <i class="fas fa-arrow-left"></i> Back
+                  </button>
+                  <button class="btn btn-primary" onclick="goToStep(3)" style="margin-left:auto">
+                    Next: Your Information <i class="fas fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ===== STEP 3: Student Info ===== -->
+              <div class="form-section" id="section3">
+                <div class="section-heading">
+                  <i class="fas fa-user-graduate"></i> Step 3 — Your Details
+                </div>
+
+                <div style="background:var(--sky);border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;font-size:0.85rem;color:var(--gray-600);display:flex;gap:10px;align-items:center">
+                  <i class="fas fa-lock" style="color:var(--blue)"></i>
+                  Your information is <strong style="margin:0 4px">never shown publicly</strong>. It is used only for identity verification by the admin.
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Your Full Name <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <input type="text" class="form-control" id="f_name" placeholder="Your full name as on school records" />
+                      <div class="inline-error" id="err_name"><i class="fas fa-times-circle"></i> Please enter your full name.</div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Class & Section <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <input type="text" class="form-control" id="f_class" placeholder="e.g. 10A, 9B, 12C" />
+                      <div class="inline-error" id="err_class"><i class="fas fa-times-circle"></i> Please enter your class and section.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Your Email <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <input type="email" class="form-control" id="f_email" placeholder="yourname@gmail.com" />
+                      <div class="inline-error" id="err_email"><i class="fas fa-times-circle"></i> Please enter a valid email address.</div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">School ID Number <span class="required">*</span></label>
+                    <div class="field-wrap">
+                      <input type="text" class="form-control" id="f_schoolId" placeholder="e.g. SCH-10A-042" />
+                      <div class="inline-error" id="err_schoolId"><i class="fas fa-times-circle"></i> Please enter your school ID.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Additional notes for the admin (optional)</label>
+                  <textarea class="form-control" id="f_notes" rows="2" placeholder="Any extra context that may help verify your claim…"></textarea>
+                </div>
+
+                <!-- DECLARATION -->
+                <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:16px;margin-bottom:4px">
+                  <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer">
+                    <input type="checkbox" id="f_declaration" style="width:18px;height:18px;margin-top:2px;accent-color:var(--blue);flex-shrink:0" />
+                    <span style="font-size:0.88rem;color:var(--gray-700);line-height:1.6">
+                      I declare that all information I have provided is <strong>accurate and truthful</strong>. I understand that providing false information to claim someone else's property is a disciplinary offence.
+                    </span>
+                  </label>
+                  <div class="inline-error" id="err_declaration" style="margin-top:8px"><i class="fas fa-times-circle"></i> You must accept the declaration to submit.</div>
+                </div>
+
+                <div class="form-nav">
+                  <button class="btn btn-outline" onclick="goToStep(2)">
+                    <i class="fas fa-arrow-left"></i> Back
+                  </button>
+                  <button class="btn btn-primary btn-lg" onclick="submitClaimForm()" style="margin-left:auto">
+                    <i class="fas fa-paper-plane"></i> Submit Claim Request
+                  </button>
+                </div>
+              </div>
+
+            </div><!-- /claim-form-body -->
+          </div><!-- /claim-form-card -->
+        </div>
+
+        <!-- ===== SIDEBAR: Item Preview ===== -->
+        <div>
+          <div class="item-preview-card" id="itemPreviewCard">
+            <div class="item-preview-img" id="previewImgBox">
+              <i class="fas fa-box" id="previewIcon"></i>
+            </div>
+            <div class="item-preview-body">
+              <div class="item-preview-name" id="previewName">Loading…</div>
+              <div class="item-preview-row"><i class="fas fa-tag"></i> <span id="previewCategory">—</span></div>
+              <div class="item-preview-row"><i class="fas fa-circle" id="previewColorDot"></i> <span id="previewColor">—</span></div>
+              <div class="item-preview-row"><i class="fas fa-map-marker-alt"></i> <span id="previewLocation">—</span></div>
+              <div class="item-preview-row"><i class="fas fa-calendar"></i> <span id="previewDate">—</span></div>
+              <div class="item-preview-row"><i class="fas fa-barcode"></i> <span id="previewTracking" style="font-family:monospace;font-size:0.82rem">—</span></div>
+              <div class="item-preview-desc" id="previewDesc">—</div>
+              <div class="hidden-banner">
+                <i class="fas fa-eye-slash"></i>
+                <p>Some identifying details of this item are <strong>hidden</strong> to prevent false claims. Only the real owner will know them.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tips card -->
+          <div style="background:white;border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:24px;margin-top:20px">
+            <h4 style="color:var(--navy);margin-bottom:14px;font-size:0.95rem"><i class="fas fa-shield-alt" style="color:var(--blue);margin-right:8px"></i> How Verification Works</h4>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)">
+                <div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;flex-shrink:0">1</div>
+                You fill in this form with details only you would know.
+              </div>
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)">
+                <div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;flex-shrink:0">2</div>
+                A teacher compares your answers to the item's hidden details.
+              </div>
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)">
+                <div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;flex-shrink:0">3</div>
+                If approved, you collect your item from the Main Office.
+              </div>
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)">
+                <div style="width:24px;height:24px;background:var(--success);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:800;flex-shrink:0">✓</div>
+                The item is marked as successfully returned!
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact card -->
+          <div style="background:linear-gradient(135deg,var(--navy),var(--navy-light));border-radius:var(--radius-xl);padding:22px;margin-top:20px;color:white">
+            <h4 style="color:white;margin-bottom:10px;font-size:0.95rem"><i class="fas fa-phone" style="margin-right:8px"></i> Need Help?</h4>
+            <p style="font-size:0.85rem;color:rgba(255,255,255,0.75);margin-bottom:12px">Contact the admin if you're unsure about any step.</p>
+            <p style="font-size:0.85rem;color:rgba(255,255,255,0.75)"><i class="fas fa-envelope" style="margin-right:8px"></i> findit@gmail.com</p>
+            <p style="font-size:0.85rem;color:rgba(255,255,255,0.75);margin-top:6px"><i class="fas fa-clock" style="margin-right:8px"></i> Mon–Fri 8AM–4PM</p>
+          </div>
+        </div>
+
+      </div><!-- /claim-layout -->
+    </div>
+  </section>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;gap:12px">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text" style="color:white">Find<span class="logo-accent">It</span></span></div>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.5)">© 2026 FindIt – School Lost & Found Portal</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  // =============================================
+  //  CLAIM ITEM PAGE — FULL LOGIC
+  // =============================================
+
+  const params  = new URLSearchParams(window.location.search);
+  const itemId  = params.get('id');
+  const itemType = params.get('type') || 'lost'; // 'lost' or 'found'
+
+  let targetItem = null;   // the item being claimed
+  let currentStep = 1;
+
+  // ---- LOAD ITEM & POPULATE PREVIEW ----
+  function loadItem() {
+    if (!itemId) { showNotFound(); return; }
+
+    // Look in both arrays
+    targetItem = lostItems.find(i => i.id === itemId)
+              || foundItems.find(i => i.id === itemId);
+
+    if (!targetItem) { showNotFound(); return; }
+
+    // Populate sidebar preview
+    document.getElementById('previewName').textContent     = targetItem.name;
+    document.getElementById('previewCategory').textContent = targetItem.category;
+    document.getElementById('previewColor').textContent    = targetItem.color;
+    document.getElementById('previewColorDot').style.color = getColorHex(targetItem.color);
+    document.getElementById('previewLocation').textContent = targetItem.location;
+    document.getElementById('previewTracking').textContent = targetItem.trackingId;
+
+    const isLost = targetItem.type === 'lost';
+    document.getElementById('previewDate').textContent =
+      (isLost ? 'Lost: ' : 'Found: ') + formatDate(isLost ? targetItem.dateLost : targetItem.dateFound);
+    document.getElementById('previewDesc').textContent =
+      targetItem.publicDescription || targetItem.description;
+
+    const icon = getItemIcon(targetItem.category);
+    document.getElementById('previewIcon').className = `fas ${icon}`;
+
+    // Pre-fill user info from currentUser
+    document.getElementById('f_name').value    = currentUser.name    || '';
+    document.getElementById('f_class').value   = currentUser.class   || '';
+    document.getElementById('f_email').value   = currentUser.email   || '';
+    document.getElementById('f_schoolId').value= currentUser.schoolId|| '';
+
+    // Set date max to today
+    document.getElementById('f_dateLost').max = new Date().toISOString().split('T')[0];
+    document.getElementById('f_dateLost').valueAsDate = new Date();
+
+    // Update subtitle
+    document.getElementById('claimFormSubtitle').textContent =
+      `Claiming: ${targetItem.name} (${targetItem.trackingId})`;
+  }
+
+  function showNotFound() {
+    document.getElementById('formSteps').style.display      = 'none';
+    document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('notFoundScreen').style.display = 'block';
+  }
+
+  // ---- STEP NAVIGATION ----
+  function goToStep(step) {
+    // Validate current step before advancing
+    if (step > currentStep) {
+      if (!validateStep(currentStep)) return;
+    }
+
+    // Update progress bar
+    for (let i = 1; i <= 3; i++) {
+      const el    = document.getElementById('step' + i);
+      const circle = el.querySelector('.form-step-circle');
+      el.classList.remove('active', 'done');
+      if (i < step) {
+        el.classList.add('done');
+        circle.innerHTML = '<i class="fas fa-check"></i>';
+      } else if (i === step) {
+        el.classList.add('active');
+        circle.textContent = i;
+      } else {
+        circle.textContent = i;
+      }
+    }
+    // Update connector lines
+    for (let i = 1; i <= 2; i++) {
+      const line = document.getElementById('line' + i);
+      line.classList.toggle('done', i < step);
+    }
+
+    // Show correct section
+    document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section' + step).classList.add('active');
+
+    currentStep = step;
+    window.scrollTo({ top: document.querySelector('.claim-form-card').offsetTop - 100, behavior: 'smooth' });
+  }
+
+  // ---- FIELD VALIDATION ----
+  const STEP_FIELDS = {
+    1: [
+      { id: 'f_itemName', errId: 'err_itemName', check: v => v.trim().length >= 2,  label: 'Item name' },
+      { id: 'f_category', errId: 'err_category', check: v => v !== '',              label: 'Category' },
+      { id: 'f_color',    errId: 'err_color',    check: v => v.trim().length >= 2,  label: 'Colour' },
+      { id: 'f_brand',    errId: 'err_brand',    check: v => v.trim().length >= 1,  label: 'Brand / model' },
+      { id: 'f_desc',     errId: 'err_desc',     check: v => v.trim().length >= 20, label: 'Description (min 20 characters)' },
+    ],
+    2: [
+      { id: 'f_unique',   errId: 'err_unique',   check: v => v.trim().length >= 15, label: 'Unique features (min 15 characters)' },
+      { id: 'f_location', errId: 'err_location', check: v => v !== '',              label: 'Location where lost' },
+      { id: 'f_dateLost', errId: 'err_dateLost', check: v => v !== '',              label: 'Approximate date lost' },
+    ],
+    3: [
+      { id: 'f_name',     errId: 'err_name',     check: v => v.trim().length >= 2,  label: 'Full name' },
+      { id: 'f_class',    errId: 'err_class',    check: v => v.trim().length >= 2,  label: 'Class & section' },
+      { id: 'f_email',    errId: 'err_email',    check: v => isValidEmail(v),        label: 'Valid email address' },
+      { id: 'f_schoolId', errId: 'err_schoolId', check: v => v.trim().length >= 3,  label: 'School ID number' },
+    ],
+  };
+
+  function validateStep(step) {
+    const fields = STEP_FIELDS[step] || [];
+    let allOk = true;
+    const failedLabels = [];
+
+    fields.forEach(f => {
+      const el  = document.getElementById(f.id);
+      const err = document.getElementById(f.errId);
+      const val = el ? el.value : '';
+      const ok  = f.check(val);
+
+      if (el)  el.classList.toggle('field-error', !ok);
+      if (el)  el.classList.toggle('field-ok', ok);
+      if (err) err.classList.toggle('show', !ok);
+
+      if (!ok) { allOk = false; failedLabels.push(f.label); }
+    });
+
+    return allOk;
+  }
+
+  // Live-clear errors as user types
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.classList.contains('form-control')) return;
+    el.classList.remove('field-error');
+    // Find matching error div (sibling)
+    const errDiv = el.parentElement.querySelector('.inline-error');
+    if (errDiv && el.value.trim().length > 0) errDiv.classList.remove('show');
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (!el.classList.contains('form-control')) return;
+    el.classList.remove('field-error');
+    const errDiv = el.parentElement.querySelector('.inline-error');
+    if (errDiv && el.value !== '') errDiv.classList.remove('show');
+  });
+
+  // ---- PHOTO PREVIEW ----
+  function previewPhoto(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const wrap = document.getElementById('photoPreview');
+        const img  = document.getElementById('photoPreviewImg');
+        img.src = e.target.result;
+        wrap.style.display = 'block';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // Drag & drop on photo zone
+  const photoZone = document.getElementById('photoZone');
+  photoZone.addEventListener('dragover',  e => { e.preventDefault(); photoZone.style.borderColor='var(--blue)'; });
+  photoZone.addEventListener('dragleave', ()  => { photoZone.style.borderColor=''; });
+  photoZone.addEventListener('drop', e => {
+    e.preventDefault(); photoZone.style.borderColor = '';
+    const files = e.dataTransfer.files;
+    if (files[0]) { document.getElementById('f_photo').files = files; previewPhoto(document.getElementById('f_photo')); }
+  });
+
+  // ---- FINAL SUBMIT ----
+  function submitClaimForm() {
+    // Validate all 3 steps before submitting
+    const s1ok = validateStep(1);
+    const s2ok = validateStep(2);
+    const s3ok = validateStep(3);
+
+    // Check declaration checkbox
+    const declared = document.getElementById('f_declaration').checked;
+    const declErr  = document.getElementById('err_declaration');
+    declErr.classList.toggle('show', !declared);
+
+    if (!s1ok || !s2ok || !s3ok || !declared) {
+      // Collect all failed labels for the summary panel
+      const allFailed = [];
+      [1, 2, 3].forEach(step => {
+        STEP_FIELDS[step].forEach(f => {
+          const el  = document.getElementById(f.id);
+          const val = el ? el.value : '';
+          if (!f.check(val)) allFailed.push({ label: f.label, step });
+        });
+      });
+      if (!declared) allFailed.push({ label: 'Declaration checkbox', step: 3 });
+
+      const summary = document.getElementById('validationSummary');
+      const list    = document.getElementById('validationList');
+      list.innerHTML = allFailed.map(f =>
+        `<li><i class="fas fa-dot-circle"></i> <strong>Step ${f.step}:</strong> ${f.label}</li>`
+      ).join('');
+      summary.classList.add('show');
+      summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Navigate to the first step that has an error
+      const firstBadStep = allFailed[0]?.step || 3;
+      if (firstBadStep !== currentStep) goToStep(firstBadStep);
+
+      showToast('Missing Information', `Please complete all required fields before submitting.`, 'warning', 5000);
+      return;
+    }
+
+    // All good — hide summary if shown
+    document.getElementById('validationSummary').classList.remove('show');
+
+    // Build claim object
+    const tid = generateTrackingId('CR');
+    const uniqueFeatures = document.getElementById('f_unique').value;
+
+    const claim = {
+      id:            'CR' + Date.now(),
+      itemId:         targetItem.id,
+      itemType:       targetItem.type,
+      trackingId:     tid,
+      claimantName:   document.getElementById('f_name').value.trim(),
+      class:          document.getElementById('f_class').value.trim(),
+      email:          document.getElementById('f_email').value.trim(),
+      schoolId:       document.getElementById('f_schoolId').value.trim(),
+      itemName:       document.getElementById('f_itemName').value.trim(),
+      description:    document.getElementById('f_desc').value.trim(),
+      color:          document.getElementById('f_color').value.trim(),
+      brand:          document.getElementById('f_brand').value.trim(),
+      size:           document.getElementById('f_size').value.trim(),
+      uniqueFeatures: uniqueFeatures,
+      locationLost:   document.getElementById('f_location').value,
+      dateLost:       document.getElementById('f_dateLost').value,
+      adminNotes:     document.getElementById('f_notes').value.trim(),
+      photo:          null,
+      status:         'pending',
+      submittedOn:    new Date().toISOString().split('T')[0],
+      reviewedOn:     null,
+      matchScore:     calcScore(targetItem, uniqueFeatures),
+    };
+
+    // Update the item's status and claimedBy
+    if (targetItem.type === 'lost') {
+      targetItem.status    = 'claimed';
+      targetItem.claimedBy = { name: claim.claimantName, email: claim.email, class: claim.class, claimId: claim.id, claimedOn: claim.submittedOn };
+    } else {
+      targetItem.status = 'claimed';
+    }
+
+    claimRequests.push(claim);
+
+    // Notification
+    notifications.unshift({
+      id:      'N' + Date.now(),
+      type:    'claim',
+      title:   'Claim Submitted!',
+      message: `Your claim for "${targetItem.name}" has been submitted. Tracking ID: ${tid}`,
+      read:    false,
+      date:    claim.submittedOn,
+      link:    'dashboard.html'
+    });
+
+    saveData();
+
+    // Show success screen
+    document.getElementById('formSteps').style.display = 'none';
+    document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('successScreen').style.display = 'block';
+    document.getElementById('successTrackingId').textContent = tid;
+
+    const scoreBox = document.getElementById('matchScoreBox');
+    const score = claim.matchScore;
+    if (score > 0) {
+      scoreBox.style.display = 'block';
+      const colour = score >= 70 ? 'var(--success)' : score >= 40 ? 'var(--warning)' : 'var(--danger)';
+      scoreBox.innerHTML = `<i class="fas fa-percentage" style="color:${colour};margin-right:8px"></i>
+        <strong>Preliminary match score: <span style="color:${colour}">${score}%</span></strong><br/>
+        <span style="font-size:0.82rem;color:var(--gray-500)">Based on how well your description matched the item's hidden details. The teacher will make the final decision.</span>`;
+    }
+
+    showToast('Submitted!', `Claim ${tid} is now pending teacher review.`, 'success', 6000);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---- MATCH SCORE CALCULATOR ----
+  function calcScore(item, uniqueFeatures) {
+    const hidden = (item.hiddenDetails || '').toLowerCase();
+    const input  = uniqueFeatures.toLowerCase();
+    const words  = hidden.split(/\s+/).filter(w => w.length > 4);
+    if (!words.length) return 0;
+    const matched = words.filter(w => input.includes(w)).length;
+    return Math.min(100, Math.round((matched / words.length) * 100));
+  }
+
+  // ---- INIT ----
+  document.addEventListener('DOMContentLoaded', loadItem);
+  </script>
+</body>
+</html>

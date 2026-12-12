@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ – FindIt</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .faq-wrap { max-width:760px;margin:0 auto }
+    .faq-item { background:white;border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);margin-bottom:12px;overflow:hidden;border:1px solid var(--gray-200);transition:var(--transition) }
+    .faq-item:hover { border-color:var(--blue) }
+    .faq-question { display:flex;align-items:center;justify-content:space-between;padding:20px 24px;cursor:pointer;gap:14px }
+    .faq-q-text { font-weight:600;color:var(--navy);font-size:0.95rem }
+    .faq-toggle { width:32px;height:32px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;color:var(--blue);flex-shrink:0;transition:var(--transition) }
+    .faq-item.open .faq-toggle { background:var(--blue);color:white;transform:rotate(45deg) }
+    .faq-answer { max-height:0;overflow:hidden;transition:max-height 0.4s ease,padding 0.3s ease;padding:0 24px }
+    .faq-item.open .faq-answer { max-height:400px;padding-bottom:20px }
+    .faq-answer p { color:var(--gray-600);line-height:1.7;font-size:0.92rem }
+    .faq-answer a { color:var(--blue) }
+
+    .faq-category { display:inline-flex;align-items:center;gap:6px;background:var(--sky);color:var(--blue);padding:5px 14px;border-radius:999px;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px }
+    .contact-banner { background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:var(--radius-xl);padding:48px;text-align:center;color:white;margin-top:48px }
+    .contact-banner h3 { color:white;font-size:1.6rem;margin-bottom:12px }
+    .contact-banner p { color:rgba(255,255,255,0.75);margin-bottom:28px }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text">Find<span class="logo-accent">It</span></span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="lost-items.html">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html">My Dashboard</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="faq.html" class="active">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Frequently Asked Questions</h1>
+      <p>Everything you need to know about using FindIt to recover your belongings safely.</p>
+    </div>
+  </section>
+
+  <section style="padding:64px 0 80px;background:var(--gray-50)">
+    <div class="container">
+      <div class="faq-wrap">
+
+        <!-- GENERAL -->
+        <div style="margin-bottom:8px"><div class="faq-category"><i class="fas fa-info-circle"></i> General</div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">What is FindIt?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>FindIt is your school's official lost and found portal. It allows students to report missing items and found items, and provides a secure, teacher-verified system to return belongings to their rightful owners.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">Who can use FindIt?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Any student or teacher with a valid email address can use FindIt to report lost or found items. The admin dashboard is accessible only to authorized teachers.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">Is FindIt free to use?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Yes! FindIt is completely free for all students and staff of the school. It is a service provided by the school administration to help you recover your belongings.</p></div></div>
+
+        <!-- REPORTING -->
+        <div style="margin:28px 0 8px"><div class="faq-category"><i class="fas fa-edit"></i> Reporting Items</div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">How do I report a lost item?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Click "Report Lost Item" from the homepage or navigation bar. Fill in the details — item name, category, description, colour, brand, the location where you lost it, and your school information. You'll receive a unique Tracking ID after submission. Try to include as many details as possible, especially hidden identifying features like stickers or scratches.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">How do I report a found item?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Click "Report Found Item" and fill in the form. You'll be asked to provide a public description (shown to everyone) and hidden identifying details (kept secret, only used for verification). Upload a photo if possible. This helps the real owner prove ownership later.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">What is a Tracking ID?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Every report gets a unique Tracking ID (e.g., FI-L-2024-042) that you can use to follow up on your item or claim. Keep it safe! You can also view it from your Dashboard under "My Lost Items" or "My Claims".</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">Can I edit or delete my report?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Yes. Go to your Dashboard → My Lost Items or My Found Reports. You'll see the option to delete your report. If you need to edit details, please contact the admin at findit@gmail.com.</p></div></div>
+
+        <!-- CLAIMING -->
+        <div style="margin:28px 0 8px"><div class="faq-category"><i class="fas fa-shield-alt"></i> Claiming Items</div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">How do I claim a found item?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Browse the Found Items page and click "Claim This Item" on the item you believe is yours. You'll need to fill in a verification form describing the item in detail — including hidden features only the real owner would know (like a specific sticker, scratch, or writing). A teacher will review your claim.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">What is the Hidden Verification System?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>When a found item is reported, some identifying details (like a Harry Potter sticker on the back of a water bottle) are kept <strong>hidden from public view</strong>. When you claim an item, you're asked to describe these hidden features yourself. Only the real owner would know them — making it very difficult to fake a claim. A teacher then compares your answers with the original hidden details.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">How long does claim verification take?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Claims are typically reviewed within 1–2 school days. You'll receive a notification on your Dashboard when the status changes. If it's urgent, contact the school office directly at findit@gmail.com.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">What happens after my claim is approved?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>You'll receive a notification. Visit the Main Office with your Tracking ID during school hours (Mon–Fri, 8AM–4PM). The admin will verify your identity one more time before handing over the item. The item will then be marked as "Successfully Returned" on the portal.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">My claim was rejected. What do I do?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>If your claim is rejected, it means your description didn't sufficiently match the hidden details of the item. If you believe this is an error, contact the admin at findit@gmail.com or visit the school office in person with proof of ownership (old photos, receipts, etc.).</p></div></div>
+
+        <!-- PRIVACY -->
+        <div style="margin:28px 0 8px"><div class="faq-category"><i class="fas fa-lock"></i> Privacy & Security</div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">Is my personal information safe?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>Yes. Your name, class, and email are never displayed publicly. They are only accessible to authorized administrators for verification purposes. The portal follows school data protection guidelines.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">Can anyone see the full details of a found item?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>No. Each found item has a public description (visible to all) and hidden identifying details (visible only to admins). This prevents people from falsely claiming items by simply reading the full description.</p></div></div>
+        <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)"><span class="faq-q-text">How do I access the Admin dashboard?</span><div class="faq-toggle"><i class="fas fa-plus"></i></div></div><div class="faq-answer"><p>The Admin dashboard is accessible only to teachers and administrators with authorized credentials. Students cannot access it. If you are a teacher and need access, contact the IT department.</p></div></div>
+
+        <!-- CONTACT BANNER -->
+        <div class="contact-banner">
+          <h3>Still have questions?</h3>
+          <p>Our school administrators are here to help. Reach out during school hours.</p>
+          <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+            <a href="mailto:findit@gmail.com" class="btn btn-primary btn-lg"><i class="fas fa-envelope"></i> Email Us</a>
+            <a href="index.html" class="btn btn-outline" style="color:white;border-color:rgba(255,255,255,0.4)"><i class="fas fa-home"></i> Back to Home</a>
+          </div>
+          <p style="margin-top:20px;font-size:0.85rem;color:rgba(255,255,255,0.6)"><i class="fas fa-clock" style="margin-right:8px"></i>Office hours: Monday – Friday, 8:00 AM – 4:00 PM</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;gap:12px">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text" style="color:white">Find<span class="logo-accent">It</span></span></div>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.5)">© 2026 FindIt – School Lost & Found Portal</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function toggleFaq(el) {
+      const item = el.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+  </script>
+</body>
+</html>
+

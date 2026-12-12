@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report Found Item – FindIt</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .report-layout { display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:start }
+    .form-card { background:white;border-radius:var(--radius-xl);padding:36px;box-shadow:var(--shadow-md) }
+    .sidebar-card { background:white;border-radius:var(--radius-xl);padding:28px;box-shadow:var(--shadow);position:sticky;top:100px }
+    .form-section-title { display:flex;align-items:center;gap:10px;color:var(--navy);font-size:1rem;font-weight:700;padding-bottom:14px;border-bottom:2px solid var(--success-light);margin-bottom:20px;margin-top:28px }
+    .form-section-title:first-of-type { margin-top:0 }
+    .success-screen { display:none;text-align:center;padding:48px 24px }
+    .tracking-card { background:linear-gradient(135deg,#064e3b,#065f46);color:white;border-radius:var(--radius-lg);padding:24px;text-align:center;margin:24px 0 }
+    .tracking-card .tid { font-size:1.6rem;font-weight:800;font-family:monospace;letter-spacing:0.1em;margin:8px 0 }
+    @media (max-width:960px) { .report-layout { grid-template-columns:1fr } .sidebar-card { position:static } }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text">Find<span class="logo-accent">It</span></span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="lost-items.html">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html">My Dashboard</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <section class="page-hero" style="background:linear-gradient(135deg,#064e3b,#065f46)">
+    <div class="container">
+      <h1><i class="fas fa-hand-holding-heart" style="font-size:0.8em;margin-right:12px"></i>Report a Found Item</h1>
+      <p>You found something? Great! Help return it to its owner by reporting it here.</p>
+    </div>
+  </section>
+
+  <section style="padding:48px 0 80px;background:var(--gray-50)">
+    <div class="container">
+      <div class="report-layout">
+        <div class="form-card">
+
+          <!-- SUCCESS SCREEN -->
+          <div class="success-screen" id="successScreen">
+            <div style="font-size:4rem;color:var(--success);margin-bottom:20px"><i class="fas fa-check-circle"></i></div>
+            <h2 style="color:var(--navy)">Found Item Reported!</h2>
+            <p style="color:var(--gray-500);margin-top:8px">Thank you for being honest! Your report will help the owner find their belonging.</p>
+            <div class="tracking-card">
+              <div style="font-size:0.9rem;opacity:0.8">Tracking ID</div>
+              <div class="tid" id="generatedId">FI-F-2024-000</div>
+              <div style="font-size:0.82rem;opacity:0.7;margin-top:4px">Share this ID if contacted about this item</div>
+            </div>
+            <div id="matchAlert" style="display:none;margin-bottom:20px;background:var(--warning-light);border-radius:var(--radius);padding:16px;text-align:left">
+              <strong><i class="fas fa-bolt" style="color:var(--warning)"></i> Potential Owner Found!</strong>
+              <p id="matchText" style="margin-top:6px;font-size:0.9rem;color:var(--gray-700)"></p>
+              <a href="lost-items.html" class="btn btn-warning btn-sm" style="margin-top:10px">View Match <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+              <a href="found-items.html" class="btn btn-secondary"><i class="fas fa-list"></i> View Found Items</a>
+              <button class="btn btn-outline" onclick="resetForm()"><i class="fas fa-plus"></i> Report Another</button>
+            </div>
+          </div>
+
+          <!-- FORM -->
+          <form id="foundForm" onsubmit="submitFoundForm(event)">
+            <div class="form-section-title"><i class="fas fa-box" style="color:var(--success)"></i> Found Item Details</div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Item Name <span class="required">*</span></label>
+                <input type="text" class="form-control" id="itemName" placeholder="e.g. Blue Water Bottle" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category <span class="required">*</span></label>
+                <select class="form-control" id="itemCategory" required>
+                  <option value="">Select category</option>
+                  <option>Electronics</option><option>Stationery</option><option>Clothing</option>
+                  <option>Accessories</option><option>Books</option><option>ID/Cards</option>
+                  <option>Sports</option><option>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Public Description <span class="required">*</span></label>
+              <textarea class="form-control" id="itemPublicDesc" rows="2" placeholder="Brief description that will be shown publicly (don't mention secret identifying features here)" required></textarea>
+              <div class="form-hint">This is shown to everyone. Keep it general.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Hidden Identifying Details <span class="required">*</span></label>
+              <textarea class="form-control" id="itemHidden" rows="2" placeholder="Stickers, marks, writing, dents, damage — features that will ONLY be revealed to verified owners" required></textarea>
+              <div class="form-hint" style="color:var(--blue);font-weight:500"><i class="fas fa-eye-slash"></i> These details will be HIDDEN from the public — only used to verify claims.</div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Colour <span class="required">*</span></label>
+                <select class="form-control" id="itemColor" required>
+                  <option value="">Select colour</option>
+                  <option>Black</option><option>Blue</option><option>Red</option><option>Green</option>
+                  <option>White</option><option>Yellow</option><option>Brown</option><option>Grey</option>
+                  <option>Pink</option><option>Orange</option><option>Purple</option><option>Multicolor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Brand (if visible)</label>
+                <input type="text" class="form-control" id="itemBrand" placeholder="e.g. Milton, Wildcraft" />
+              </div>
+            </div>
+
+            <div class="form-section-title"><i class="fas fa-map-marker-alt" style="color:var(--success)"></i> Location & Date</div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Where was it found? <span class="required">*</span></label>
+                <select class="form-control" id="itemLocation" required>
+                  <option value="">Select location</option>
+                  <option>Library</option><option>Canteen</option><option>Main Corridor</option>
+                  <option>Science Lab</option><option>Sports Ground</option><option>Parking Lot</option>
+                  <option>Classroom Block A</option><option>Classroom Block B</option>
+                  <option>Auditorium</option><option>Bus Stop</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Date Found <span class="required">*</span></label>
+                <input type="date" class="form-control" id="itemDateFound" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Upload Photo of Item <span class="required">*</span></label>
+              <div class="file-upload" id="fileUploadZone">
+                <input type="file" id="itemImage" accept="image/*" onchange="previewImage(this,'previewImg','filePreviewBox')" />
+                <div class="file-upload-icon"><i class="fas fa-camera"></i></div>
+                <div class="file-upload-text">Upload a clear photo of the found item<br/><strong>Helps the owner identify it</strong></div>
+                <div class="file-preview" id="filePreviewBox"><img id="previewImg" src="" alt="Preview" /></div>
+              </div>
+            </div>
+
+            <div class="form-section-title"><i class="fas fa-user" style="color:var(--success)"></i> Your Information</div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Your Name <span class="required">*</span></label>
+                <input type="text" class="form-control" id="finderName" placeholder="Your full name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Your School Email <span class="required">*</span></label>
+                <input type="email" class="form-control" id="finderEmail" placeholder="yourname@gmail.com" required />
+              </div>
+            </div>
+
+            <div style="background:var(--success-light);border-radius:var(--radius);padding:14px;margin-bottom:20px;font-size:0.85rem;color:var(--gray-700)">
+              <i class="fas fa-heart" style="color:var(--success);margin-right:8px"></i>
+              <strong>Thank you</strong> for being honest and reporting this item. The owner will be very grateful!
+            </div>
+
+            <button type="submit" class="btn btn-secondary btn-lg" style="width:100%;justify-content:center">
+              <i class="fas fa-paper-plane"></i> Submit Found Item Report
+            </button>
+          </form>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div>
+          <div class="sidebar-card" style="border-top:4px solid var(--success)">
+            <h4 style="color:var(--navy);margin-bottom:14px"><i class="fas fa-eye-slash" style="color:var(--blue);margin-right:8px"></i> Hidden Verification System</h4>
+            <p style="font-size:0.88rem;color:var(--gray-600);line-height:1.6;margin-bottom:14px">Your report has <strong>two description fields</strong>:</p>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="background:var(--sky);border-radius:var(--radius);padding:12px;font-size:0.85rem">
+                <strong style="color:var(--blue)">Public Description</strong>
+                <p style="color:var(--gray-600);margin-top:4px">Shown to everyone browsing the portal. Keep it general.</p>
+              </div>
+              <div style="background:var(--warning-light);border-radius:var(--radius);padding:12px;font-size:0.85rem">
+                <strong style="color:var(--warning)"><i class="fas fa-eye-slash"></i> Hidden Details</strong>
+                <p style="color:var(--gray-600);margin-top:4px">Only shown to admin for verification. The claimant must describe these independently to prove ownership.</p>
+              </div>
+            </div>
+          </div>
+          <div class="sidebar-card" style="margin-top:20px">
+            <h4 style="color:var(--navy);margin-bottom:14px"><i class="fas fa-shield-alt" style="color:var(--blue);margin-right:8px"></i> What Happens Next?</h4>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)"><div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0">1</div>Item appears in Found Items</div>
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)"><div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0">2</div>Owners submit claims with descriptions</div>
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)"><div style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0">3</div>Teacher verifies and approves</div>
+              <div style="display:flex;gap:10px;font-size:0.85rem;color:var(--gray-600)"><div style="width:24px;height:24px;background:var(--success);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0">4</div>Item returned to rightful owner!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;gap:12px">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text" style="color:white">Find<span class="logo-accent">It</span></span></div>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.5)">© 2026 FindIt – School Lost & Found Portal</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function previewImage(input, imgId, previewId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => { document.getElementById(imgId).src = e.target.result; document.getElementById(previewId).style.display = 'block'; };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+    const zone = document.getElementById('fileUploadZone');
+    zone?.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone?.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone?.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); if (e.dataTransfer.files[0]) { document.getElementById('itemImage').files = e.dataTransfer.files; previewImage(document.getElementById('itemImage'),'previewImg','filePreviewBox'); } });
+    zone?.addEventListener('click', () => document.getElementById('itemImage').click());
+
+    function submitFoundForm(e) {
+      e.preventDefault();
+      const email = document.getElementById('finderEmail').value;
+      if (!isValidEmail(email)) { showToast('Invalid Email','Please enter a valid email address.','error'); return; }
+      const tid = generateTrackingId('F');
+      const newItem = {
+        id: 'F' + Date.now(), trackingId: tid, type: 'found',
+        name: document.getElementById('itemName').value,
+        category: document.getElementById('itemCategory').value,
+        color: document.getElementById('itemColor').value,
+        brand: document.getElementById('itemBrand').value || 'Unknown',
+        description: document.getElementById('itemPublicDesc').value,
+        publicDescription: document.getElementById('itemPublicDesc').value,
+        hiddenDetails: document.getElementById('itemHidden').value,
+        location: document.getElementById('itemLocation').value,
+        dateFound: document.getElementById('itemDateFound').value,
+        dateReported: new Date().toISOString().split('T')[0],
+        finder: document.getElementById('finderName').value,
+        finderEmail: email,
+        image: null, status: 'unclaimed', matches: []
+      };
+      const matches = getMatchSuggestions(newItem, lostItems);
+      newItem.matches = matches.map(m => m.id);
+      foundItems.push(newItem);
+      notifications.unshift({ id:'N'+Date.now(), type:'submitted', title:'Found Item Reported', message:`Thank you! Your report for "${newItem.name}" is live. Tracking: ${tid}`, read:false, date:newItem.dateReported, link:'found-items.html' });
+      if (matches.length) notifications.unshift({ id:'N'+(Date.now()+1), type:'match', title:'Potential Owner Found!', message:`Your found "${newItem.name}" may match a lost item report!`, read:false, date:newItem.dateReported, link:'lost-items.html' });
+      saveData();
+      document.getElementById('generatedId').textContent = tid;
+      document.getElementById('foundForm').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+      if (matches.length) { document.getElementById('matchAlert').style.display='block'; document.getElementById('matchText').textContent=`Found ${matches.length} possible lost item(s) matching your report. Category: ${matches[0].category} lost at ${matches[0].location}.`; }
+    }
+    function resetForm() { document.getElementById('foundForm').reset(); document.getElementById('foundForm').style.display='block'; document.getElementById('successScreen').style.display='none'; document.getElementById('filePreviewBox').style.display='none'; }
+    document.getElementById('itemDateFound').valueAsDate = new Date();
+  </script>
+</body>
+</html>

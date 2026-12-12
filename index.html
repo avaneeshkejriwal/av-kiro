@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt – School Lost & Found Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"><i class="fas fa-search-location"></i></div>
+        <span class="logo-text">Find<span class="logo-accent">It</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="lost-items.html">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html">My Dashboard</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-shape shape1"></div>
+      <div class="hero-shape shape2"></div>
+      <div class="hero-shape shape3"></div>
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-shield-alt"></i> Trusted by 500+ Students</div>
+        <h1 class="hero-title">Lost Something?<br /><span class="gradient-text">Let's Find It!</span></h1>
+        <p class="hero-subtitle">FindIt is your school's smart lost & found platform. Report missing items, discover found belongings, and safely recover your stuff — with teacher-verified claims.</p>
+        <div class="hero-buttons">
+          <a href="report-lost.html" class="btn btn-primary btn-lg">
+            <i class="fas fa-exclamation-circle"></i> Report Lost Item
+          </a>
+          <a href="report-found.html" class="btn btn-secondary btn-lg">
+            <i class="fas fa-hand-holding-heart"></i> Report Found Item
+          </a>
+        </div>
+        <div class="hero-search">
+          <div class="search-box">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="heroSearch" placeholder="Search for your lost item… (e.g. blue water bottle, ID card)" />
+            <button class="search-btn" onclick="handleHeroSearch()">Search</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="item-cards-float">
+          <div class="float-card fc1"><i class="fas fa-id-card"></i><span>ID Card</span><span class="fc-status lost">Lost</span></div>
+          <div class="float-card fc2"><i class="fas fa-laptop"></i><span>Laptop</span><span class="fc-status found">Found</span></div>
+          <div class="float-card fc3"><i class="fas fa-book"></i><span>Textbook</span><span class="fc-status returned">Returned</span></div>
+          <div class="float-card fc4"><i class="fas fa-backpack"></i><span>School Bag</span><span class="fc-status lost">Lost</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS SECTION -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card" data-count="128">
+          <div class="stat-icon lost-icon"><i class="fas fa-box-open"></i></div>
+          <div class="stat-number" id="stat1">0</div>
+          <div class="stat-label">Items Reported Lost</div>
+        </div>
+        <div class="stat-card" data-count="94">
+          <div class="stat-icon found-icon"><i class="fas fa-hand-holding-heart"></i></div>
+          <div class="stat-number" id="stat2">0</div>
+          <div class="stat-label">Items Found & Reported</div>
+        </div>
+        <div class="stat-card" data-count="76">
+          <div class="stat-icon returned-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-number" id="stat3">0</div>
+          <div class="stat-label">Successfully Returned</div>
+        </div>
+        <div class="stat-card" data-count="89">
+          <div class="stat-icon pct-icon"><i class="fas fa-percentage"></i></div>
+          <div class="stat-number" id="stat4">0</div>
+          <div class="stat-label">Recovery Rate (%)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECENT ITEMS -->
+  <section class="recent-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Recently Reported Items</h2>
+        <p>Browse the latest lost and found reports from your school</p>
+        <div class="tab-switcher">
+          <button class="tab-btn active" onclick="switchTab('lost')">
+            <i class="fas fa-search"></i> Recently Lost
+          </button>
+          <button class="tab-btn" onclick="switchTab('found')">
+            <i class="fas fa-hand-holding-heart"></i> Recently Found
+          </button>
+        </div>
+      </div>
+      <div id="lostTab" class="items-grid tab-content active">
+        <!-- Populated by JS -->
+      </div>
+      <div id="foundTab" class="items-grid tab-content">
+        <!-- Populated by JS -->
+      </div>
+      <div class="view-all-row">
+        <a href="lost-items.html" id="viewAllLink" class="btn btn-outline btn-lg">
+          View All Items <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge">The Process</div>
+        <h2>How FindIt Works</h2>
+        <p>A secure, teacher-verified process to return belongings to their rightful owners</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-icon"><i class="fas fa-edit"></i></div>
+          <h3>Report Lost or Found</h3>
+          <p>Students report missing items or items they've found with photos and details.</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-icon"><i class="fas fa-bolt"></i></div>
+          <h3>Smart Matching</h3>
+          <p>FindIt automatically suggests potential matches based on descriptions and categories.</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>Hidden Verification</h3>
+          <p>Claimants must describe hidden features only the real owner would know.</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card">
+          <div class="step-number">04</div>
+          <div class="step-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+          <h3>Teacher Approval</h3>
+          <p>A teacher reviews the claim and approves or rejects it after verification.</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card">
+          <div class="step-number">05</div>
+          <div class="step-icon"><i class="fas fa-box-heart"></i></div>
+          <h3>Item Returned!</h3>
+          <p>The verified owner collects their item. It's marked as successfully returned.</p>
+        </div>
+      </div>
+
+      <!-- Hidden Verification Feature Highlight -->
+      <div class="feature-highlight">
+        <div class="fh-icon"><i class="fas fa-eye-slash"></i></div>
+        <div class="fh-content">
+          <h3>🔒 Hidden Identity Verification</h3>
+          <p>When a found item is reported, some identifying details (like a Harry Potter sticker on the back of a water bottle) are kept <strong>hidden from public view</strong>. Only the real owner would know these details — making it nearly impossible for someone to falsely claim another student's belongings.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK ACTIONS -->
+  <section class="quick-actions">
+    <div class="container">
+      <div class="qa-grid">
+        <div class="qa-card qa-lost">
+          <div class="qa-icon"><i class="fas fa-search"></i></div>
+          <h3>Lost Something?</h3>
+          <p>Report your missing item with details and photos. We'll notify you of potential matches.</p>
+          <a href="report-lost.html" class="btn btn-primary">Report Lost Item</a>
+        </div>
+        <div class="qa-card qa-found">
+          <div class="qa-icon"><i class="fas fa-hand-holding-heart"></i></div>
+          <h3>Found Something?</h3>
+          <p>Help a fellow student by reporting what you found. It could make their day!</p>
+          <a href="report-found.html" class="btn btn-secondary">Report Found Item</a>
+        </div>
+        <div class="qa-card qa-track">
+          <div class="qa-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <h3>Track Your Claim</h3>
+          <p>Check the status of your claim request and get real-time verification updates.</p>
+          <a href="dashboard.html" class="btn btn-outline-dark">Go to Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTIFICATIONS TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">
+            <div class="logo-icon"><i class="fas fa-search-location"></i></div>
+            <span class="logo-text">Find<span class="logo-accent">It</span></span>
+          </div>
+          <p>The trusted lost & found portal for your school campus. Helping students recover their belongings since 2024.</p>
+          <div class="footer-socials">
+            <a href="#"><i class="fas fa-envelope"></i></a>
+            <a href="#"><i class="fas fa-school"></i></a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="lost-items.html">Lost Items</a></li>
+            <li><a href="found-items.html">Found Items</a></li>
+            <li><a href="report-lost.html">Report Lost</a></li>
+            <li><a href="report-found.html">Report Found</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="dashboard.html">My Dashboard</a></li>
+            <li><a href="admin.html">Admin Panel</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact Admin</h4>
+          <p><i class="fas fa-envelope"></i> findit@gmail.com</p>
+          <p><i class="fas fa-map-marker-alt"></i> Main Office, Block A</p>
+          <p><i class="fas fa-clock"></i> Mon–Fri, 8AM–4PM</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 FindIt – School Lost & Found Portal. All rights reserved.</p>
+        <p>Built with <i class="fas fa-heart" style="color:#e74c3c"></i> for students</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

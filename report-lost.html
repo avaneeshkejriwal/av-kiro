@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report Lost Item – FindIt</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .report-layout { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: start; }
+    .form-card { background: white; border-radius: var(--radius-xl); padding: 36px; box-shadow: var(--shadow-md); }
+    .sidebar-card { background: white; border-radius: var(--radius-xl); padding: 28px; box-shadow: var(--shadow); position: sticky; top: 100px; }
+    .sidebar-card + .sidebar-card { margin-top: 20px; }
+    .form-section-title { display: flex; align-items: center; gap: 10px; color: var(--navy); font-size: 1rem; font-weight: 700; padding-bottom: 14px; border-bottom: 2px solid var(--sky); margin-bottom: 20px; margin-top: 28px; }
+    .form-section-title:first-of-type { margin-top: 0; }
+    .success-screen { display: none; text-align: center; padding: 48px 24px; }
+    .success-screen .success-icon { font-size: 4rem; color: var(--success); margin-bottom: 20px; }
+    .tracking-card { background: linear-gradient(135deg,var(--navy),var(--blue)); color:white; border-radius:var(--radius-lg); padding:24px; text-align:center; margin:24px 0; }
+    .tracking-card .tid { font-size:1.6rem; font-weight:800; font-family:monospace; letter-spacing:0.1em; margin:8px 0; }
+    @media (max-width:960px) { .report-layout { grid-template-columns: 1fr; } .sidebar-card { position: static; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text">Find<span class="logo-accent">It</span></span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="lost-items.html">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html">My Dashboard</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <section class="page-hero" style="background:linear-gradient(135deg,#7f1d1d,#991b1b)">
+    <div class="container">
+      <h1><i class="fas fa-search" style="font-size:0.8em;margin-right:12px"></i>Report a Lost Item</h1>
+      <p>Provide as many details as possible to help identify your item and find matches.</p>
+    </div>
+  </section>
+
+  <section style="padding:48px 0 80px;background:var(--gray-50)">
+    <div class="container">
+      <div class="report-layout">
+
+        <!-- FORM -->
+        <div class="form-card">
+          <!-- SUCCESS SCREEN -->
+          <div class="success-screen" id="successScreen">
+            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+            <h2 style="color:var(--navy)">Item Reported Successfully!</h2>
+            <p style="color:var(--gray-500);margin-top:8px">Your lost item has been added to the portal. Save your tracking ID to follow up.</p>
+            <div class="tracking-card">
+              <div style="font-size:0.9rem;opacity:0.8">Your Tracking ID</div>
+              <div class="tid" id="generatedId">FI-L-2024-000</div>
+              <div style="font-size:0.82rem;opacity:0.7;margin-top:4px">Use this ID to track your report</div>
+            </div>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+              <a href="lost-items.html" class="btn btn-primary"><i class="fas fa-list"></i> View Lost Items</a>
+              <a href="dashboard.html" class="btn btn-outline-dark"><i class="fas fa-tachometer-alt"></i> My Dashboard</a>
+              <button class="btn btn-outline" onclick="resetForm()"><i class="fas fa-plus"></i> Report Another</button>
+            </div>
+            <div id="matchAlert" style="display:none;margin-top:24px;background:var(--warning-light);border-radius:var(--radius);padding:16px;text-align:left">
+              <strong><i class="fas fa-bolt" style="color:var(--warning)"></i> Potential Match Found!</strong>
+              <p id="matchText" style="margin-top:6px;font-size:0.9rem;color:var(--gray-700)"></p>
+              <a href="found-items.html" class="btn btn-warning btn-sm" style="margin-top:10px">View Match <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <!-- FORM -->
+          <form id="lostForm" onsubmit="submitLostForm(event)">
+            <div class="form-section-title"><i class="fas fa-box" style="color:var(--blue)"></i> Item Details</div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Item Name <span class="required">*</span></label>
+                <input type="text" class="form-control" id="itemName" placeholder="e.g. Blue Water Bottle" required />
+                <div class="form-error">Please enter the item name.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Category <span class="required">*</span></label>
+                <select class="form-control" id="itemCategory" required>
+                  <option value="">Select category</option>
+                  <option>Electronics</option><option>Stationery</option><option>Clothing</option>
+                  <option>Accessories</option><option>Books</option><option>ID/Cards</option>
+                  <option>Sports</option><option>Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Detailed Description <span class="required">*</span></label>
+              <textarea class="form-control" id="itemDesc" rows="3" placeholder="Describe the item thoroughly — size, style, design, contents..." required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Colour <span class="required">*</span></label>
+                <select class="form-control" id="itemColor" required>
+                  <option value="">Select colour</option>
+                  <option>Black</option><option>Blue</option><option>Red</option><option>Green</option>
+                  <option>White</option><option>Yellow</option><option>Brown</option><option>Grey</option>
+                  <option>Pink</option><option>Orange</option><option>Purple</option><option>Multicolor</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Brand / Model</label>
+                <input type="text" class="form-control" id="itemBrand" placeholder="e.g. Milton, Samsung, Wildcraft" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Unique Identifying Features <span class="required">*</span></label>
+              <textarea class="form-control" id="itemHidden" rows="2" placeholder="Scratches, stickers, writing, dents, markings — anything unique. These will be HIDDEN from public view." required></textarea>
+              <div class="form-hint" style="color:var(--blue);font-weight:500"><i class="fas fa-eye-slash"></i> This information will be <strong>hidden</strong> from the public — only used to verify claims by the real owner.</div>
+            </div>
+
+            <div class="form-section-title"><i class="fas fa-map-marker-alt" style="color:var(--blue)"></i> Location & Date</div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Where was it lost? <span class="required">*</span></label>
+                <select class="form-control" id="itemLocation" required>
+                  <option value="">Select location</option>
+                  <option>Library</option><option>Canteen</option><option>Main Corridor</option>
+                  <option>Science Lab</option><option>Sports Ground</option><option>Parking Lot</option>
+                  <option>Classroom Block A</option><option>Classroom Block B</option>
+                  <option>Auditorium</option><option>Bus Stop</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Approximate Date Lost <span class="required">*</span></label>
+                <input type="date" class="form-control" id="itemDateLost" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Upload Image (optional)</label>
+              <div class="file-upload" id="fileUploadZone">
+                <input type="file" id="itemImage" accept="image/*" onchange="previewImage(this,'previewImg','filePreviewBox')" />
+                <div class="file-upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                <div class="file-upload-text">Drag & drop or <strong>click to upload</strong><br/><small style="color:var(--gray-400)">JPG, PNG, GIF up to 5MB</small></div>
+                <div class="file-preview" id="filePreviewBox"><img id="previewImg" src="" alt="Preview" /></div>
+              </div>
+            </div>
+
+            <div class="form-section-title"><i class="fas fa-user" style="color:var(--blue)"></i> Your Information</div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Full Name <span class="required">*</span></label>
+                <input type="text" class="form-control" id="studentName" placeholder="Your full name" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Class & Section <span class="required">*</span></label>
+                <input type="text" class="form-control" id="studentClass" placeholder="e.g. 10A" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">School Email <span class="required">*</span></label>
+              <input type="email" class="form-control" id="studentEmail" placeholder="yourname@gmail.com" required />
+              <div class="form-hint">Enter any valid email address</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">School ID Number <span class="required">*</span></label>
+              <input type="text" class="form-control" id="schoolId" placeholder="e.g. SCH-10A-042" required />
+            </div>
+
+            <div style="background:var(--sky);border-radius:var(--radius);padding:14px;margin-bottom:20px;font-size:0.85rem;color:var(--gray-600)">
+              <i class="fas fa-shield-alt" style="color:var(--blue);margin-right:8px"></i>
+              Your personal information will <strong>not</strong> be shown publicly. It is only used by administrators for verification.
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center">
+              <i class="fas fa-paper-plane"></i> Submit Lost Item Report
+            </button>
+          </form>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div>
+          <div class="sidebar-card">
+            <h4 style="color:var(--navy);margin-bottom:14px"><i class="fas fa-lightbulb" style="color:var(--warning);margin-right:8px"></i> Tips for a Good Report</h4>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+              <li style="display:flex;gap:10px;font-size:0.88rem;color:var(--gray-600)"><i class="fas fa-check-circle" style="color:var(--success);margin-top:3px;flex-shrink:0"></i> Be as specific as possible in your description.</li>
+              <li style="display:flex;gap:10px;font-size:0.88rem;color:var(--gray-600)"><i class="fas fa-check-circle" style="color:var(--success);margin-top:3px;flex-shrink:0"></i> Include scratches, stickers, or any unique marks.</li>
+              <li style="display:flex;gap:10px;font-size:0.88rem;color:var(--gray-600)"><i class="fas fa-check-circle" style="color:var(--success);margin-top:3px;flex-shrink:0"></i> Upload a photo if you have one available.</li>
+              <li style="display:flex;gap:10px;font-size:0.88rem;color:var(--gray-600)"><i class="fas fa-check-circle" style="color:var(--success);margin-top:3px;flex-shrink:0"></i> Hidden features you describe protect your item from false claims.</li>
+              <li style="display:flex;gap:10px;font-size:0.88rem;color:var(--gray-600)"><i class="fas fa-check-circle" style="color:var(--success);margin-top:3px;flex-shrink:0"></i> Save your tracking ID after submission.</li>
+            </ul>
+          </div>
+          <div class="sidebar-card" style="margin-top:20px">
+            <h4 style="color:var(--navy);margin-bottom:14px"><i class="fas fa-bolt" style="color:var(--warning);margin-right:8px"></i> Smart Matching</h4>
+            <p style="font-size:0.88rem;color:var(--gray-600);line-height:1.6">After you submit, FindIt will <strong>automatically search</strong> for found items that match your description. You'll be notified if a potential match is found!</p>
+          </div>
+          <div class="sidebar-card" style="margin-top:20px;background:linear-gradient(135deg,var(--navy),var(--blue));color:white">
+            <h4 style="color:white;margin-bottom:10px"><i class="fas fa-phone" style="margin-right:8px"></i> Need Help?</h4>
+            <p style="font-size:0.88rem;color:rgba(255,255,255,0.8);margin-bottom:14px">Contact the school administration if you need immediate assistance.</p>
+            <p style="font-size:0.88rem;color:rgba(255,255,255,0.8)"><i class="fas fa-envelope" style="margin-right:8px"></i> findit@gmail.com</p>
+            <p style="font-size:0.88rem;color:rgba(255,255,255,0.8);margin-top:6px"><i class="fas fa-clock" style="margin-right:8px"></i> Mon–Fri 8AM–4PM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;gap:12px">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text" style="color:white">Find<span class="logo-accent">It</span></span></div>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.5)">© 2026 FindIt – School Lost & Found Portal</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function previewImage(input, imgId, previewId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.getElementById(imgId);
+          const box = document.getElementById(previewId);
+          img.src = e.target.result;
+          box.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // Drag & drop
+    const zone = document.getElementById('fileUploadZone');
+    if (zone) {
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault(); zone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) { document.getElementById('itemImage').files = e.dataTransfer.files; previewImage(document.getElementById('itemImage'), 'previewImg', 'filePreviewBox'); }
+      });
+      zone.addEventListener('click', () => document.getElementById('itemImage').click());
+    }
+
+    function submitLostForm(e) {
+      e.preventDefault();
+      const email = document.getElementById('studentEmail').value;
+      if (!isValidEmail(email)) {
+        showToast('Invalid Email', 'Please enter a valid email address.', 'error');
+        return;
+      }
+      const tid = generateTrackingId('L');
+      const newItem = {
+        id: 'L' + Date.now(),
+        trackingId: tid,
+        type: 'lost',
+        name: document.getElementById('itemName').value,
+        category: document.getElementById('itemCategory').value,
+        color: document.getElementById('itemColor').value,
+        brand: document.getElementById('itemBrand').value || 'Unknown',
+        description: document.getElementById('itemDesc').value,
+        hiddenDetails: document.getElementById('itemHidden').value,
+        location: document.getElementById('itemLocation').value,
+        dateLost: document.getElementById('itemDateLost').value,
+        dateReported: new Date().toISOString().split('T')[0],
+        reporter: document.getElementById('studentName').value,
+        class: document.getElementById('studentClass').value,
+        email,
+        schoolId: document.getElementById('schoolId').value,
+        image: null, status: 'active', matches: []
+      };
+
+      // Smart match check
+      const matches = getMatchSuggestions(newItem, foundItems);
+      newItem.matches = matches.map(m => m.id);
+
+      lostItems.push(newItem);
+
+      // Notification
+      notifications.unshift({
+        id: 'N' + Date.now(), type: 'submitted',
+        title: 'Lost Item Reported',
+        message: `Your report for "${newItem.name}" has been submitted. Tracking ID: ${tid}`,
+        read: false, date: newItem.dateReported, link: 'dashboard.html'
+      });
+      if (matches.length) {
+        notifications.unshift({
+          id: 'N' + (Date.now()+1), type: 'match',
+          title: 'Potential Match Found!',
+          message: `Your lost "${newItem.name}" may match a found item!`,
+          read: false, date: newItem.dateReported, link: 'found-items.html'
+        });
+      }
+      saveData();
+
+      document.getElementById('generatedId').textContent = tid;
+      document.getElementById('lostForm').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+
+      if (matches.length) {
+        document.getElementById('matchAlert').style.display = 'block';
+        document.getElementById('matchText').textContent = `Found ${matches.length} possible match(es) for your "${newItem.name}". Category: ${matches[0].category} found at ${matches[0].location}.`;
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('lostForm').reset();
+      document.getElementById('lostForm').style.display = 'block';
+      document.getElementById('successScreen').style.display = 'none';
+      document.getElementById('filePreviewBox').style.display = 'none';
+    }
+
+    // Set today's date as default
+    document.getElementById('itemDateLost').valueAsDate = new Date();
+  </script>
+</body>
+</html>

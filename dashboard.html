@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard – FindIt</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .dash-layout { display:grid;grid-template-columns:260px 1fr;gap:32px;align-items:start;padding:40px 0 80px }
+    .dash-sidebar { position:sticky;top:90px }
+    .dash-nav { background:white;border-radius:var(--radius-xl);box-shadow:var(--shadow);overflow:hidden }
+    .dash-user-card { background:linear-gradient(135deg,var(--navy),var(--blue));padding:28px 20px;text-align:center;color:white }
+    .dash-avatar { width:72px;height:72px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 12px;border:3px solid rgba(255,255,255,0.3) }
+    .dash-name { font-weight:700;font-size:1.05rem }
+    .dash-class { font-size:0.85rem;opacity:0.75;margin-top:4px }
+    .dash-role { display:inline-block;background:rgba(255,255,255,0.15);border-radius:999px;padding:3px 12px;font-size:0.75rem;margin-top:8px }
+    .dash-menu { padding:12px }
+    .dash-menu-item { display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--radius);cursor:pointer;transition:var(--transition);color:var(--gray-600);font-size:0.9rem;font-weight:500;text-decoration:none;border:none;background:none;width:100%;text-align:left }
+    .dash-menu-item:hover { background:var(--sky);color:var(--blue) }
+    .dash-menu-item.active { background:var(--sky);color:var(--blue);font-weight:600 }
+    .dash-menu-item i { width:20px;text-align:center }
+    .notif-dot { width:8px;height:8px;background:var(--danger);border-radius:50%;margin-left:auto }
+
+    .dash-panel { display:none }
+    .dash-panel.active { display:block }
+    .dash-card { background:white;border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:28px;margin-bottom:24px }
+    .dash-card-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:20px }
+    .dash-card-title { font-family:var(--font-heading);font-size:1.1rem;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:10px }
+
+    .stat-row { display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px }
+    .mini-stat { background:white;border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow);text-align:center }
+    .mini-stat-num { font-size:2rem;font-weight:800;color:var(--navy);font-family:var(--font-heading) }
+    .mini-stat-label { font-size:0.8rem;color:var(--gray-500);margin-top:4px }
+
+    .claim-card { border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:18px;margin-bottom:14px;transition:var(--transition) }
+    .claim-card:hover { border-color:var(--blue);box-shadow:var(--shadow-sm) }
+    .claim-header { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap }
+    .claim-title { font-weight:700;color:var(--navy) }
+    .claim-meta { font-size:0.82rem;color:var(--gray-500);margin-top:4px;display:flex;flex-wrap:wrap;gap:12px }
+
+    .notif-item { display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--gray-100) }
+    .notif-item:last-child { border-bottom:none }
+    .notif-icon { width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0 }
+    .notif-match { background:var(--warning-light);color:var(--warning) }
+    .notif-approved { background:var(--success-light);color:var(--success) }
+    .notif-submitted { background:var(--info-light);color:var(--info) }
+    .notif-info { background:var(--sky);color:var(--blue) }
+    .notif-claim { background:var(--orange-light);color:var(--orange) }
+    .notif-text { flex:1 }
+    .notif-title { font-weight:600;font-size:0.9rem;color:var(--navy) }
+    .notif-msg { font-size:0.82rem;color:var(--gray-500);margin-top:3px }
+    .notif-date { font-size:0.78rem;color:var(--gray-400);margin-top:4px }
+    .notif-unread .notif-title::before { content:''; display:inline-block;width:8px;height:8px;background:var(--blue);border-radius:50%;margin-right:8px;vertical-align:middle }
+
+    @media (max-width:900px) { .dash-layout { grid-template-columns:1fr } .dash-sidebar { position:static } .stat-row { grid-template-columns:1fr 1fr } }
+    @media (max-width:480px) { .stat-row { grid-template-columns:1fr } }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text">Find<span class="logo-accent">It</span></span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="lost-items.html">Lost Items</a></li>
+        <li><a href="found-items.html">Found Items</a></li>
+        <li><a href="dashboard.html" class="active">My Dashboard</a></li>
+        <li><a href="admin.html">Admin</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="report-lost.html" class="btn btn-outline">Report Lost</a>
+        <a href="report-found.html" class="btn btn-primary">Report Found</a>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <section style="background:linear-gradient(135deg,var(--navy),var(--navy-light));padding:100px 0 60px;color:white">
+    <div class="container">
+      <h1 style="color:white">My Dashboard</h1>
+      <p style="color:rgba(255,255,255,0.7)">Track your reports, claims, and notifications all in one place.</p>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="dash-layout">
+      <!-- SIDEBAR -->
+      <aside class="dash-sidebar">
+        <div class="dash-nav">
+          <div class="dash-user-card">
+            <div class="dash-avatar"><i class="fas fa-user"></i></div>
+            <div class="dash-name" id="dashUserName">Priya Sharma</div>
+            <div class="dash-class" id="dashUserClass">Class 10A</div>
+            <div class="dash-role">Student</div>
+          </div>
+          <nav class="dash-menu">
+            <button class="dash-menu-item active" onclick="showPanel('overview')"><i class="fas fa-th-large"></i> Overview</button>
+            <button class="dash-menu-item" onclick="showPanel('myLost')"><i class="fas fa-search"></i> My Lost Items</button>
+            <button class="dash-menu-item" onclick="showPanel('myFound')"><i class="fas fa-hand-holding-heart"></i> My Found Reports</button>
+            <button class="dash-menu-item" onclick="showPanel('claims')"><i class="fas fa-shield-alt"></i> My Claims</button>
+            <button class="dash-menu-item" onclick="showPanel('notifications')">
+              <i class="fas fa-bell"></i> Notifications
+              <span class="notif-dot" id="notifDot" style="display:none"></span>
+            </button>
+          </nav>
+        </div>
+        <div style="background:white;border-radius:var(--radius-xl);box-shadow:var(--shadow);padding:20px;margin-top:20px">
+          <h4 style="color:var(--navy);margin-bottom:14px;font-size:0.95rem"><i class="fas fa-bolt" style="color:var(--warning);margin-right:8px"></i> Quick Actions</h4>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <a href="report-lost.html" class="btn btn-outline btn-sm" style="justify-content:center"><i class="fas fa-plus"></i> Report Lost</a>
+            <a href="report-found.html" class="btn btn-secondary btn-sm" style="justify-content:center"><i class="fas fa-plus"></i> Report Found</a>
+            <a href="found-items.html" class="btn btn-primary btn-sm" style="justify-content:center"><i class="fas fa-search"></i> Browse Found Items</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main>
+
+        <!-- OVERVIEW PANEL -->
+        <div class="dash-panel active" id="panel-overview">
+          <div class="stat-row">
+            <div class="mini-stat">
+              <div class="mini-stat-num" id="myLostCount">0</div>
+              <div class="mini-stat-label">Lost Reports</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-num" id="myFoundCount">0</div>
+              <div class="mini-stat-label">Found Reports</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-num" id="myClaimCount">0</div>
+              <div class="mini-stat-label">Active Claims</div>
+            </div>
+          </div>
+
+          <!-- Notifications summary -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title"><i class="fas fa-bell" style="color:var(--blue)"></i> Recent Notifications</div>
+              <button class="btn btn-outline btn-sm" onclick="showPanel('notifications')">View All</button>
+            </div>
+            <div id="recentNotifs"></div>
+          </div>
+
+          <!-- Recent claims -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title"><i class="fas fa-shield-alt" style="color:var(--blue)"></i> Recent Claims</div>
+              <button class="btn btn-outline btn-sm" onclick="showPanel('claims')">View All</button>
+            </div>
+            <div id="recentClaims"></div>
+          </div>
+        </div>
+
+        <!-- MY LOST ITEMS PANEL -->
+        <div class="dash-panel" id="panel-myLost">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title"><i class="fas fa-search" style="color:var(--danger)"></i> My Lost Item Reports</div>
+              <a href="report-lost.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> New Report</a>
+            </div>
+            <div id="myLostList"></div>
+          </div>
+        </div>
+
+        <!-- MY FOUND REPORTS PANEL -->
+        <div class="dash-panel" id="panel-myFound">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title"><i class="fas fa-hand-holding-heart" style="color:var(--success)"></i> Items I Reported Found</div>
+              <a href="report-found.html" class="btn btn-secondary btn-sm"><i class="fas fa-plus"></i> New Report</a>
+            </div>
+            <div id="myFoundList"></div>
+          </div>
+        </div>
+
+        <!-- CLAIMS PANEL -->
+        <div class="dash-panel" id="panel-claims">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title"><i class="fas fa-shield-alt" style="color:var(--blue)"></i> My Claim Requests</div>
+            </div>
+            <div id="myClaimsList"></div>
+          </div>
+        </div>
+
+        <!-- NOTIFICATIONS PANEL -->
+        <div class="dash-panel" id="panel-notifications">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <div class="dash-card-title"><i class="fas fa-bell" style="color:var(--blue)"></i> All Notifications</div>
+              <button class="btn btn-outline btn-sm" onclick="markAllRead()"><i class="fas fa-check-double"></i> Mark All Read</button>
+            </div>
+            <div id="allNotifs"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;gap:12px">
+        <div class="logo"><div class="logo-icon"><i class="fas fa-search-location"></i></div><span class="logo-text" style="color:white">Find<span class="logo-accent">It</span></span></div>
+        <p style="font-size:0.85rem;color:rgba(255,255,255,0.5)">© 2026 FindIt – School Lost & Found Portal</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const myEmail = currentUser.email;
+
+    function showPanel(id) {
+      document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dash-menu-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + id)?.classList.add('active');
+      const idx = {overview:0, myLost:1, myFound:2, claims:3, notifications:4};
+      document.querySelectorAll('.dash-menu-item')[idx[id]]?.classList.add('active');
+    }
+
+    function renderMyLost() {
+      const myItems = lostItems.filter(i => i.email === myEmail);
+      document.getElementById('myLostCount').textContent = myItems.length;
+      const el = document.getElementById('myLostList');
+      if (!myItems.length) { el.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-search"></i></div><h3>No lost items reported</h3><p>Report a missing item to get started.</p></div>'; return; }
+      el.innerHTML = myItems.map(item => `
+        <div class="claim-card">
+          <div class="claim-header">
+            <div>
+              <div class="claim-title"><i class="fas ${getItemIcon(item.category)}" style="color:var(--blue);margin-right:8px"></i>${item.name}</div>
+              <div class="claim-meta">
+                <span><i class="fas fa-tag"></i> ${item.category}</span>
+                <span><i class="fas fa-map-marker-alt"></i> ${item.location}</span>
+                <span><i class="fas fa-calendar"></i> ${formatDate(item.dateLost)}</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+              ${getStatusBadge(item.status)}
+              <code style="font-size:0.75rem;color:var(--gray-400)">${item.trackingId}</code>
+            </div>
+          </div>
+          ${item.matches && item.matches.length ? `<div style="margin-top:12px;background:var(--warning-light);border-radius:var(--radius);padding:10px;font-size:0.85rem"><i class="fas fa-bolt" style="color:var(--warning)"></i> <strong>${item.matches.length} potential match(es) found!</strong> <a href="found-items.html" style="color:var(--warning)">View →</a></div>` : ''}
+          ${item.claimedBy ? `<div style="margin-top:10px;background:var(--info-light);border-radius:var(--radius);padding:10px;font-size:0.85rem;display:flex;align-items:center;gap:8px"><i class="fas fa-user-check" style="color:var(--info)"></i><div><strong>Claimed by:</strong> ${item.claimedBy.name} (${item.claimedBy.class}) on ${formatDate(item.claimedBy.claimedOn)}</div></div>` : ''}
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-xs" onclick="viewItemDetails('${item.id}','lost')"><i class="fas fa-eye"></i> View</button>
+            ${item.status === 'active' ? `<a href="claim-item.html?id=${item.id}&type=lost" class="btn btn-primary btn-xs"><i class="fas fa-hand-holding-heart"></i> Claim</a>` : ''}
+            <button class="btn btn-danger btn-xs" onclick="deleteLostItem('${item.id}')"><i class="fas fa-trash"></i> Delete</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderMyFound() {
+      const myItems = foundItems.filter(i => i.finderEmail === myEmail);
+      document.getElementById('myFoundCount').textContent = myItems.length;
+      const el = document.getElementById('myFoundList');
+      if (!myItems.length) { el.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-hand-holding-heart"></i></div><h3>No found items reported</h3></div>'; return; }
+      el.innerHTML = myItems.map(item => `
+        <div class="claim-card">
+          <div class="claim-header">
+            <div>
+              <div class="claim-title"><i class="fas ${getItemIcon(item.category)}" style="color:var(--success);margin-right:8px"></i>${item.name}</div>
+              <div class="claim-meta">
+                <span><i class="fas fa-map-marker-alt"></i> ${item.location}</span>
+                <span><i class="fas fa-calendar"></i> ${formatDate(item.dateFound)}</span>
+              </div>
+            </div>
+            ${getStatusBadge(item.status)}
+          </div>
+        </div>`).join('');
+    }
+
+    function renderMyClaims() {
+      const myClaims = claimRequests.filter(c => c.email === myEmail);
+      document.getElementById('myClaimCount').textContent = myClaims.filter(c => c.status === 'pending').length;
+      const el = document.getElementById('myClaimsList');
+      if (!myClaims.length) { el.innerHTML = '<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-shield-alt"></i></div><h3>No claims submitted yet</h3><p>Browse found items to claim your belongings.</p></div>'; return; }
+
+      const statusIcons = { pending:'fa-clock', review:'fa-search', approved:'fa-check-circle', rejected:'fa-times-circle', returned:'fa-box-heart' };
+      el.innerHTML = myClaims.map(claim => {
+        const item = foundItems.find(i => i.id === claim.itemId)
+                  || lostItems.find(i => i.id === claim.itemId);
+        const stepMap = { pending:1, review:2, approved:3, rejected:3, returned:4 };
+        const step = stepMap[claim.status] || 1;
+        const typeBadge = claim.itemType === 'lost'
+          ? '<span class="status-badge badge-lost" style="font-size:0.7rem">LOST ITEM</span>'
+          : '<span class="status-badge badge-found" style="font-size:0.7rem">FOUND ITEM</span>';
+        return `
+        <div class="claim-card">
+          <div class="claim-header">
+            <div>
+              <div class="claim-title"><i class="fas fa-shield-alt" style="color:var(--blue);margin-right:8px"></i>Claim for: ${item ? item.name : (claim.itemName || 'Unknown Item')} ${typeBadge}</div>
+              <div class="claim-meta">
+                <span><i class="fas fa-calendar"></i> Submitted: ${formatDate(claim.submittedOn)}</span>
+                <span><i class="fas fa-fingerprint"></i> ${claim.trackingId}</span>
+                ${claim.matchScore ? `<span style="color:${claim.matchScore>70?'var(--success)':'var(--warning)'}"><i class="fas fa-percentage"></i> Match: ${claim.matchScore}%</span>` : ''}
+              </div>
+            </div>
+            ${getStatusBadge(claim.status)}
+          </div>
+
+          <!-- Progress tracker -->
+          <div style="margin-top:16px">
+            <div style="display:flex;align-items:center;gap:0">
+              ${['Submitted','Under Review','Decision','Returned'].map((s,i) => `
+                <div style="display:flex;align-items:center;flex:1">
+                  <div style="text-align:center;flex:1">
+                    <div style="width:28px;height:28px;border-radius:50%;background:${i<step?'var(--blue)':'var(--gray-200)'};color:${i<step?'white':'var(--gray-400)'};display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;margin:0 auto">${i<step?'✓':(i+1)}</div>
+                    <div style="font-size:0.72rem;color:${i<step?'var(--blue)':'var(--gray-400)'};margin-top:4px">${s}</div>
+                  </div>
+                  ${i<3?`<div style="flex:1;height:2px;background:${i<step-1?'var(--blue)':'var(--gray-200)'}"></div>`:''}
+                </div>`).join('')}
+            </div>
+          </div>
+
+          ${claim.adminNotes ? `<div style="margin-top:12px;background:var(--sky);border-radius:var(--radius);padding:10px;font-size:0.85rem"><i class="fas fa-comment" style="color:var(--blue);margin-right:8px"></i><strong>Admin Note:</strong> ${claim.adminNotes}</div>` : ''}
+          ${claim.status === 'approved' ? `<div style="margin-top:12px;background:var(--success-light);border-radius:var(--radius);padding:12px;font-size:0.88rem"><i class="fas fa-check-circle" style="color:var(--success);margin-right:8px"></i><strong>Approved!</strong> Please collect your item from the Main Office. Bring this tracking ID: <strong>${claim.trackingId}</strong></div>` : ''}
+          ${claim.status === 'rejected' ? `<div style="margin-top:12px;background:var(--danger-light);border-radius:var(--radius);padding:12px;font-size:0.88rem"><i class="fas fa-times-circle" style="color:var(--danger);margin-right:8px"></i><strong>Claim Rejected.</strong> The description did not sufficiently match. Contact the admin if you believe this is a mistake.</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function renderNotifications(limit) {
+      const notifs = limit ? notifications.slice(0, limit) : notifications;
+      const makeIcon = t => ({ match:'fa-bolt', approved:'fa-check-circle', submitted:'fa-paper-plane', info:'fa-info-circle', claim:'fa-shield-alt' }[t] || 'fa-bell');
+      const makeClass = t => ({ match:'notif-match', approved:'notif-approved', submitted:'notif-submitted', info:'notif-info', claim:'notif-claim' }[t] || 'notif-info');
+      return notifs.length ? notifs.map(n => `
+        <div class="notif-item ${n.read ? '' : 'notif-unread'}">
+          <div class="notif-icon ${makeClass(n.type)}"><i class="fas ${makeIcon(n.type)}"></i></div>
+          <div class="notif-text">
+            <div class="notif-title">${n.title}</div>
+            <div class="notif-msg">${n.message}</div>
+            <div class="notif-date">${formatDate(n.date)}</div>
+          </div>
+          ${n.link ? `<a href="${n.link}" class="btn btn-outline btn-xs">View</a>` : ''}
+        </div>`).join('') : '<div class="empty-state" style="padding:32px"><div class="empty-state-icon"><i class="fas fa-bell-slash"></i></div><h3>No notifications</h3></div>';
+    }
+
+    function markAllRead() {
+      notifications.forEach(n => n.read = true);
+      saveData();
+      renderAll();
+      document.getElementById('notifDot').style.display = 'none';
+      showToast('Done', 'All notifications marked as read.', 'success');
+    }
+
+    function deleteLostItem(id) {
+      if (!confirm('Delete this lost item report?')) return;
+      const idx = lostItems.findIndex(i => i.id === id);
+      if (idx !== -1) { lostItems.splice(idx, 1); saveData(); renderAll(); showToast('Deleted', 'Report removed.', 'success'); }
+    }
+
+    function renderAll() {
+      document.getElementById('dashUserName').textContent = currentUser.name;
+      document.getElementById('dashUserClass').textContent = `Class ${currentUser.class}`;
+      renderMyLost();
+      renderMyFound();
+      renderMyClaims();
+      document.getElementById('recentNotifs').innerHTML = renderNotifications(3);
+      document.getElementById('allNotifs').innerHTML = renderNotifications();
+      const unread = notifications.filter(n => !n.read).length;
+      document.getElementById('notifDot').style.display = unread > 0 ? 'block' : 'none';
+
+      const myLatestClaims = claimRequests.filter(c => c.email === myEmail).slice(0, 2);
+      if (!myLatestClaims.length) { document.getElementById('recentClaims').innerHTML = '<div style="color:var(--gray-400);font-size:0.9rem;padding:12px 0">No claims yet. <a href="found-items.html">Browse found items</a> to claim yours.</div>'; return; }
+      document.getElementById('recentClaims').innerHTML = myLatestClaims.map(claim => {
+        const item = foundItems.find(i => i.id === claim.itemId);
+        return `<div class="claim-card"><div class="claim-header"><div><div class="claim-title">${item ? item.name : 'Item'}</div><div class="claim-meta"><span>${formatDate(claim.submittedOn)}</span></div></div>${getStatusBadge(claim.status)}</div></div>`;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
